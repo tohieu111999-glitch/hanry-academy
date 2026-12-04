@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Audio for the Pinyin / Zhuyin course (js/learn.js): the sound of every letter (NAME: b → 玻 bō, ㄅ …), every example
-character and rule example, saved as data/audio/course/<hex>.mp3 (hex = UTF-8 hex of the text the page plays).
+character and rule example. Initials are named by their Zhuyin symbol (ㄉ → "de", level tone, as in the classroom chant), saved as data/audio/course/<hex>.mp3 (hex = UTF-8 hex of the text the page plays).
 Single syllables are read with Google's zh-TW voice: measured pitch contours show it keeps the four tones apart, while
 the ElevenLabs voices read isolated characters with a rising-questioning contour (媽/麻/馬 sounded alike).
 
@@ -28,7 +28,7 @@ def items():
         sp = re.sub(r"[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'→\s,，;()ㄅ-ㄩˉˊˇˋ˙]+", '，', ex)
         out.setdefault(sp, None)
     m = re.search(r'const NAME = \{(.*?)\};', s, re.S)
-    for ch in re.findall(r":\s*'([\u4e00-\u9fff]+)'", m.group(1)):
+    for ch in re.findall(r":\s*'([\u4e00-\u9fff\u3105-\u3129]+)'", m.group(1)):   # letter names: Zhuyin symbols for initials
         out.setdefault(ch, None)
     return out
 

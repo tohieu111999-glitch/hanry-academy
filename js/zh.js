@@ -428,7 +428,7 @@
     player = player || new Audio();
     player.src = url;
     const st = HA.state ? HA.state.settings : {};
-    player.playbackRate = Math.min(1.5, Math.max(0.6, (st.rate || 0.9) / 0.9));
+    player.playbackRate = opts.rate ? Math.min(1.5, Math.max(0.5, opts.rate)) : Math.min(1.5, Math.max(0.6, (st.rate || 0.9) / 0.9));
     player.preservesPitch = true;
     player.onended = () => { if (tok === speakToken) opts.onend && opts.onend(); };
     player.onerror = () => { if (tok === speakToken) opts.onerror ? opts.onerror() : opts.onend && opts.onend(); };

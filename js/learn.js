@@ -114,20 +114,23 @@
   };
   const exPhon = (py) => (mode() === 'zhuyin' ? zy(py) : py);
   // How each letter itself is read (the "alphabet" sound: b → bō, ㄅ → ㄅㄛ, a → ā …)
-  const NAME = { b: '玻', p: '坡', m: '摸', f: '佛', d: '得', t: '特', n: '訥', l: '勒', g: '哥', k: '科', h: '喝', j: '基', q: '欺', x: '希', zh: '知', ch: '吃', sh: '詩', r: '日', z: '資', c: '雌', s: '思',
+  // Initials are read by their letter name in the classroom chant, all level tone: bo po mo fo, de te ne le, ge ke he, ji qi xi, zhi chi shi ri, zi ci si.
+  // The recorded files are made from the Zhuyin symbol itself (the zh-TW voice reads ㄉ as "de", not 得 dé / 特 tè); SAY_CHAR is for the device voice fallback.
+  const NAME = { b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ', g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ', zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ',
     a: '啊', o: '喔', e: '鵝', i: '衣', u: '烏', ü: '迂', ai: '哀', ei: '欸', ao: '熬', ou: '歐', er: '兒', ia: '鴨', ie: '耶', iao: '腰', iu: '優', ua: '蛙', uo: '窩', uai: '歪', ui: '威', üe: '約',
     an: '安', en: '恩', ang: '昂', eng: '鞥', ian: '煙', in: '因', iang: '央', ing: '英', iong: '雍', uan: '彎', un: '溫', uang: '汪', ueng: '翁', üan: '冤', ün: '暈' };
+  const SAY_CHAR = { 'ㄅ': '玻', 'ㄆ': '坡', 'ㄇ': '摸', 'ㄈ': '佛', 'ㄉ': '得', 'ㄊ': '特', 'ㄋ': '訥', 'ㄌ': '勒', 'ㄍ': '哥', 'ㄎ': '科', 'ㄏ': '喝', 'ㄐ': '基', 'ㄑ': '欺', 'ㄒ': '希', 'ㄓ': '知', 'ㄔ': '吃', 'ㄕ': '詩', 'ㄖ': '日', 'ㄗ': '資', 'ㄘ': '雌', 'ㄙ': '思' };
   HA.courseNames = NAME;
   // recorded audio (tools/make-course-audio.py): data/audio/course/<utf-8 hex>.mp3, device voice as fallback
   const hex = (s) => Array.from(new TextEncoder().encode(s)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  function say(list, i) {
+  function say(list, i, rate) {
     i = i || 0;
     if (i >= list.length) return;
     const txt = list[i];
-    const next = () => setTimeout(() => say(list, i + 1), 350);
-    Z.playFile('data/audio/course/' + hex(txt) + '.mp3', { onend: next, onerror: () => { Z.speak(txt, { rate: 0.75 }); } });
+    const next = () => setTimeout(() => say(list, i + 1, rate), 350);
+    Z.playFile('data/audio/course/' + hex(txt) + '.mp3', { rate, onend: next, onerror: () => { Z.speak(SAY_CHAR[txt] || txt, { rate: rate || 0.75 }); } });
   }
-  const sayItem = (it, kind) => say(kind !== 'tone' && NAME[it[0]] ? [NAME[it[0]], it[1]] : [it[1]]);
+  const sayItem = (it, kind, rate) => say(kind !== 'tone' && NAME[it[0]] ? [NAME[it[0]], it[1]] : [it[1]], 0, rate);
 
   const UNITS = [
     { id: 'tones', icon: '🎵', kind: 'tone', items: TONES, vi: 'Thanh điệu', en: 'Tones', zyvi: 'Dấu thanh', zyen: 'Tone marks' },
@@ -208,7 +211,7 @@
       box.innerHTML = '<div class="muted center">' + (i + 1) + ' / ' + qs.length + '</div><p class="center">' + t('listenPick') + '</p>' +
         '<div class="p-prompt"><button class="btn purple xl" id="pl">🔊</button><button class="btn ghost" id="slow">🐢</button></div>' +
         '<div class="p-opts four">' + opts.map((o, k) => '<button class="p-opt sym-opt" data-k="' + k + '"><span class="sym ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(symbolOf(o.it, o.kind)) + '</span></button>').join('') + '</div>';
-      const play = (r) => { if (r) HA.zh.speak(q.kind !== 'tone' && NAME[q.it[0]] ? NAME[q.it[0]] + '，' + q.it[1] : q.it[1], { rate: r }); else sayItem(q.it, q.kind); };
+      const play = (r) => sayItem(q.it, q.kind, r);
       $('#pl').onclick = () => play(); $('#slow').onclick = () => play(0.5);
       setTimeout(play, 250);
       $('.p-opts', box).onclick = (e) => {

@@ -48,7 +48,7 @@
   ZH.toZhuyin = function (syl) {
     if (!syl || !/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(syl)) return syl;
     const tone = ZH.toneOf(syl);
-    let s = ZH.stripTones(syl.toLowerCase());
+    let s = ZH.stripTones(syl.toLowerCase()).replace(/ü/g, 'v');
     if (s === 'r') return '˙ㄦ';
     let ini = '';
     const im = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])/.exec(s);

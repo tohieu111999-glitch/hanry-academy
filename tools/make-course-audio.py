@@ -6,6 +6,7 @@ the ElevenLabs voices read isolated characters with a rising-questioning contour
 
   python3 tools/make-course-audio.py            # missing files only
   python3 tools/make-course-audio.py --force    # regenerate all
+  python3 tools/make-course-audio.py --syllables                     # every syllable × tones 1-4 → data/audio/syl/ba1.mp3 …
   python3 tools/make-course-audio.py --check                         # tone check of the single characters (pitch contour)
 """
 import json, os, re, subprocess, sys, urllib.request
@@ -100,5 +101,49 @@ def main():
         print('✓', text)
 
 
+ZI = dict(b='ㄅ', p='ㄆ', m='ㄇ', f='ㄈ', d='ㄉ', t='ㄊ', n='ㄋ', l='ㄌ', g='ㄍ', k='ㄎ', h='ㄏ', j='ㄐ', q='ㄑ', x='ㄒ', zh='ㄓ', ch='ㄔ', sh='ㄕ', r='ㄖ', z='ㄗ', c='ㄘ', s='ㄙ')
+ZF = dict(a='ㄚ', o='ㄛ', e='ㄜ', ai='ㄞ', ei='ㄟ', ao='ㄠ', ou='ㄡ', an='ㄢ', en='ㄣ', ang='ㄤ', eng='ㄥ', ong='ㄨㄥ', er='ㄦ',
+          i='ㄧ', ia='ㄧㄚ', ie='ㄧㄝ', iao='ㄧㄠ', iu='ㄧㄡ', iou='ㄧㄡ', ian='ㄧㄢ', **{'in': 'ㄧㄣ'}, iang='ㄧㄤ', ing='ㄧㄥ', iong='ㄩㄥ',
+          u='ㄨ', uei='ㄨㄟ', ua='ㄨㄚ', uo='ㄨㄛ', uai='ㄨㄞ', ui='ㄨㄟ', uan='ㄨㄢ', un='ㄨㄣ', uen='ㄨㄣ', uang='ㄨㄤ', ueng='ㄨㄥ',
+          v='ㄩ', ve='ㄩㄝ', van='ㄩㄢ', vn='ㄩㄣ')
+
+
+def zhuyin(syl, tone):
+    """toneless pinyin syllable + tone 1-4 → Zhuyin with tone mark (same rules as HA.zh.toZhuyin)"""
+    s = syl.replace('ü', 'v')
+    m = re.match(r'(zh|ch|sh|[bpmfdtnlgkhjqxrzcs])', s)
+    ini = m.group(1) if m else ''
+    s = s[len(ini):]
+    if not ini and s[:1] == 'y':
+        s = s[1:]; s = 'v' + s[1:] if s[:1] == 'u' else (s if s[:1] == 'i' else 'i' + s)
+    elif not ini and s[:1] == 'w':
+        s = s[1:]; s = s if s[:1] == 'u' else 'u' + s
+    if ini in ('j', 'q', 'x') and s[:1] == 'u': s = 'v' + s[1:]
+    fin = '' if s == 'i' and ini in ('zh', 'ch', 'sh', 'r', 'z', 'c', 's') else ZF[s]
+    return ZI.get(ini, '') + fin + ['', 'ˊ', 'ˇ', 'ˋ'][tone - 1]
+
+
+def syllables():
+    s = open(os.path.join(ROOT, 'js', 'learn.js'), encoding='utf-8').read()
+    body = re.search(r'const SYL = \{(.*?)\};', s, re.S).group(1)
+    return [x for v in re.findall(r":\s*'([^']*)'", body) for x in v.split()]
+
+
+def make_syllables():
+    out = os.path.join(ROOT, 'data', 'audio', 'syl')
+    os.makedirs(out, exist_ok=True)
+    n = 0
+    for syl in syllables():
+        for tone in (1, 2, 3, 4):
+            p = os.path.join(out, syl.replace('ü', 'v') + str(tone) + '.mp3')
+            if os.path.exists(p) and '--force' not in sys.argv: continue
+            for k in range(3):
+                try: tts(zhuyin(syl, tone), p); break
+                except Exception as e: print('retry', syl, tone, e); __import__('time').sleep(5)
+            n += 1
+    print(n, 'syllable files')
+
+
 if __name__ == '__main__':
-    main()
+    if '--syllables' in sys.argv: make_syllables()
+    else: main()

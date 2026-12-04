@@ -649,3 +649,16 @@ details.pack[open] > summary { margin-bottom: 8px; }
 .bh { margin: 18px 0 8px; }
 .book .chip.sm { margin-top: 4px; }
 @media (max-width: 480px) { .dialog .dl { grid-template-columns: 1fr; } .book-head { flex-direction: column; } }
+
+/* Pinyin course: combine initial + final + tone */
+.syl-ini, .syl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.syl-i, .syl-b, .syl-t { border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 1.1rem; padding: 10px 4px; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.syl-i.on, .syl-b.on, .syl-t.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--card)); }
+.syl-i:active, .syl-b:active, .syl-t:active { transform: translateY(2px); box-shadow: none; }
+.syl-play { scroll-margin-top: 70px; }
+.syl-big { font-size: 2rem; font-weight: 800; text-align: center; line-height: 1.2; }
+.syl-all { text-align: center; margin-top: 12px; }
+.syl-tones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.syl-t { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 1.25rem; padding: 8px 2px; }
+.syl-t small { font-size: .75rem; color: var(--muted); }
+.ex-say { display: inline-block; cursor: pointer; border-radius: 8px; padding: 2px 8px; margin-left: 4px; background: color-mix(in srgb, var(--blue) 12%, transparent); }

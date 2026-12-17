@@ -14,7 +14,7 @@
     noQuiz: ['Chưa có bài kiểm tra.', 'No quizzes yet.', '还没有测验。', '還沒有測驗。', 'テストはまだありません。'],
     quizTitle: ['Tên bài', 'Quiz title', '测验名称', '測驗名稱', 'タイトル'],
     quizOpen: ['Mở cho học viên làm bài', 'Open for students', '开放作答', '開放作答', '受験を開放'],
-    quizReveal: ['Cho xem đáp án & giải thích sau khi nộp', 'Show answers & explanations after submitting', '交卷后显示答案与解析', '交卷後顯示答案與解析', '提出後に解答と解説を表示'],
+    quizReveal: ['Công bố đáp án & giải thích (để tắt cho tới khi cả lớp làm xong)', 'Show answers & explanations after submitting', '交卷后显示答案与解析', '交卷後顯示答案與解析', '提出後に解答と解説を表示'],
     quizPaste: ['Dán đề vào đây', 'Paste the questions here', '在此贴上题目', '在此貼上題目', 'ここに問題を貼り付け'],
     quizPasteHelp: ['Mỗi phần bắt đầu bằng dòng "一、…" hoặc "# Tên phần", sau đó là đoạn văn. Mỗi câu bắt đầu bằng "Q1 …" hoặc "1. …", các lựa chọn "A …" / "A. …". Có thể thêm dòng "答案：B" và "解析：…" dưới mỗi câu, hoặc một dòng đáp án chung "答案：1A 2D 3C …". Ảnh: dòng "img: https://…". Sau khi phân tích, bấm vào lựa chọn đúng ở phần xem trước.', 'Each part starts with "一、…" or "# Part name", then its passage. Each question starts with "Q1 …" or "1. …", options "A …" / "A. …". Optionally add "Answer: B" and "Explanation: …" under a question, or one key line "Answer: 1A 2D 3C …". Images: a line "img: https://…". After parsing, tap the correct option in the preview.', '每个部分以“一、…”或“# 名称”开头，接着是短文。题目以“Q1 …”或“1. …”开头，选项为“A …”/“A. …”。可在题目下加“答案：B”“解析：…”，或一行总答案“答案：1A 2D 3C …”。图片：“img: https://…”。解析后在预览中点选正确答案。', '每個部分以「一、…」或「# 名稱」開頭，接著是短文。題目以「Q1 …」或「1. …」開頭，選項為「A …」／「A. …」。可在題目下加「答案：B」「解析：…」，或一行總答案「答案：1A 2D 3C …」。圖片：「img: https://…」。解析後在預覽中點選正確答案。', '各パートは「一、…」または「# 名前」で始め、本文を続けます。問題は「Q1 …」か「1. …」、選択肢は「A …」/「A. …」。問題の下に「答案：B」「解析：…」、または「答案：1A 2D 3C …」の一行も可。画像は「img: https://…」。解析後、プレビューで正解をタップ。'],
     quizParse: ['Phân tích đề', 'Parse', '解析题目', '解析題目', '解析'],
@@ -89,6 +89,17 @@
     bankImport: ['Nhập file đề (.json)', 'Import quiz file (.json)', '导入题目文件（.json）', '匯入題目檔（.json）', 'ファイル取込（.json）'],
     bankAssign: ['Mở khoá cho lớp', 'Unlock for classes', '开放给班级', '開放給班級', 'クラスに公開'],
     bankAssignHelp: ['Chọn lớp. Đề sẽ xuất hiện trong lớp (ở trạng thái đóng), giáo viên đặt thời gian rồi mở cho học viên.', 'Pick classes. The quiz appears in each class (closed); the teacher sets the times and opens it.', '选择班级。测验会出现在班级中（关闭状态），老师设定时间后开放。', '選擇班級。測驗會出現在班級中（關閉狀態），老師設定時間後開放。', 'クラスを選択。テストは非公開で追加され、教師が時間を設定して公開します。'],
+    grading: ['Đang chấm điểm… (điểm hiện khi giáo viên mở bảng điểm)', 'Grading… (appears when your teacher opens the gradebook)', '批改中……（老师打开成绩页面后显示）', '批改中……（老師打開成績頁面後顯示）', '採点中…（先生が成績画面を開くと表示）'],
+    nRight: ['câu đúng', 'correct', '题答对', '題答對', '問正解'],
+    nWrong: ['câu sai', 'wrong', '题答错', '題答錯', '問不正解'],
+    nBlank: ['bỏ trống', 'blank', '题未答', '題未答', '問未回答'],
+    answersLater: ['Đáp án và câu nào đúng/sai sẽ được công bố khi cả lớp làm xong.', 'Answers and which questions were right/wrong will be published when the whole class has finished.', '全班完成后，老师会公布答案与对错。', '全班完成後，老師會公布答案與對錯。', '全員の提出後に解答と正誤が公開されます。'],
+    revealOn: ['Đã công bố đáp án', 'Answers published', '已公布答案', '已公布答案', '解答公開中'],
+    revealOff: ['Đáp án đang ẩn', 'Answers hidden', '答案未公布', '答案未公布', '解答非公開'],
+    revealHelp: ['Học sinh nộp bài chỉ thấy số câu đúng/sai (bảng điểm này tự chấm, hãy để trang này mở trong giờ làm bài). Khi cả lớp làm xong, bấm công bố để học sinh xem đáp án, câu sai và giải thích.', 'Students only see how many they got right/wrong (this page grades them — keep it open during the test). When everyone is done, publish to show answers and explanations.', '学生交卷后只看到答对／答错题数（本页面会自动批改，考试时请保持开启）。全班完成后按「公布答案」，学生才看得到答案与解析。', '學生交卷後只看到答對／答錯題數（本頁面會自動批改，考試時請保持開啟）。全班完成後按「公布答案」，學生才看得到答案與解析。', '生徒は正解数のみ表示（この画面が採点します。試験中は開いたままに）。全員終了後に公開すると解答と解説が見られます。'],
+    publishAnswers: ['Công bố đáp án', 'Publish answers', '公布答案', '公布答案', '解答を公開'],
+    hideAnswers: ['Ẩn đáp án', 'Hide answers', '隐藏答案', '隱藏答案', '解答を隠す'],
+    publishConfirm: ['Công bố đáp án cho học sinh đã nộp bài? Học sinh sẽ xem được câu nào đúng/sai và đáp án.', 'Publish answers to students who submitted?', '确定公布答案？已交卷的学生将看到对错与答案。', '確定公布答案？已交卷的學生將看到對錯與答案。', '提出済みの生徒に解答を公開しますか？'],
     noAttempts: ['Chưa có ai nộp bài.', 'No submissions yet.', '还没有人交卷。', '還沒有人交卷。', 'まだ提出はありません。']
   });
 
@@ -207,7 +218,7 @@
         '<div><label class="lbl">🕔 ' + t('closeAt') + '</label><input class="input" type="datetime-local" id="qzCloseAt" value="' + toLocal(quiz && quiz.closeAt) + '"></div>' +
         '<div><label class="lbl">⏱️ ' + t('timeLimit') + '</label><input class="input" type="number" min="0" max="600" id="qzLimit" value="' + ((quiz && quiz.timeLimit) || 0) + '"></div></div>' +
         '<p class="small muted">' + t('timeHelp') + '</p>' : '') +
-      '<label class="chk"><input type="checkbox" id="qzReveal"' + (!quiz || quiz.reveal ? ' checked' : '') + '> ' + t('quizReveal') + '</label>' +
+      '<label class="chk"><input type="checkbox" id="qzReveal"' + (quiz && quiz.reveal ? ' checked' : '') + '> ' + t('quizReveal') + '</label>' +
       '<label class="lbl">' + t('idPrefix') + '</label><input class="input" id="qzPrefix" maxlength="20" value="' + esc(quiz && quiz.idPrefix != null ? quiz.idPrefix : 'S411') + '">' +
       '<details' + (quiz ? '' : ' open') + '><summary class="lbl">✍️ ' + t('quizPaste') + '</summary><p class="small muted">' + t('quizPasteHelp') + '</p>' +
       '<textarea class="input qz-src" id="qzSrc" rows="14">' + esc(quiz ? toText(quiz, key) : '') + '</textarea>' +
@@ -328,7 +339,7 @@
         const ids = $$('input:checked', m).map((x) => x.value); if (!ids.length) return;
         try {
           for (const cid of ids) {
-            const q = { title: b.title, reveal: b.reveal !== false, n: b.n, idPrefix: b.idPrefix == null ? 'S411' : b.idPrefix, script: b.script || 't', sections: b.sections, open: false, openAt: 0, closeAt: 0, timeLimit: 0, bankId: b.id };
+            const q = { title: b.title, reveal: false, n: b.n, idPrefix: b.idPrefix == null ? 'S411' : b.idPrefix, script: b.script || 't', sections: b.sections, open: false, openAt: 0, closeAt: 0, timeLimit: 0, bankId: b.id };
             await HA.api.saveQuiz(cid, null, q, { ans: b.ans, exp: b.exp || [] });
             await HA.api.setClassQuizOn(cid, true);
           }
@@ -476,20 +487,33 @@
           head = '<div class="card qz-score"><div class="qz-big">' + sc + ' / ' + qs.length + '</div><div>' + t('yourScore') + ' · ' + pct(sc, qs.length) + '%</div>' +
             '<label class="chk qz-center"><input type="checkbox" id="qzPy"' + (S.quizPy ? ' checked' : '') + '> ' + t('showPinyinQ') + '</label>' +
             '<div class="row center wrap qz-gap">' + (canDo() || owner ? '<button class="btn green" id="qzRetry">🔁 ' + t('retry') + '</button>' : '') + '</div></div>';
-        } else head = '<div class="card qz-score"><div class="qz-big">✅</div><p>' + t('submitted') + '</p>' + (canDo() ? '<button class="btn green" id="qzRetry">🔁 ' + t('retry') + '</button>' : '') + '</div>';
+        } else head = '<div class="card qz-score"><div class="qz-big">✅</div><p>' + t('submitted') + '</p><div id="qzRes">' + resHtml() + '</div><div class="note qz-gap">🔒 ' + t('answersLater') + '</div></div>';
       } else {
         head = (!owner && deadline() ? '<div class="qz-clock" id="qzClock"></div>' : '') + '<div class="card qz-head">' + (owner ? '<div class="note">👀 ' + t('previewMode') + '</div>' : '<p>👤 <b>' + esc(name) + '</b></p>') +
           '<div class="qz-prog"><div class="row between"><span>' + t('progress') + '</span><b>' + done + ' / ' + qs.length + '</b></div><div class="bar"><i style="width:' + pct(done, qs.length) + '%"></i></div></div>' +
           '<div class="chips-row"><span class="muted small">' + t('jumpTo') + ':</span>' + quiz.sections.map((s, si) => '<a class="chip" data-jump="qs' + si + '">' + esc(s.title || '#' + (si + 1)) + ' (' + s.qs.length + ')</a>').join('') + '</div>' +
           (owner ? '<label class="chk"><input type="checkbox" id="qzPy"' + (S.quizPy ? ' checked' : '') + '> ' + t('showPinyinQ') + '</label>' : '') + '</div>';
       }
-      view().innerHTML = top() + head + '<div class="' + (owner || result ? '' : 'qz-locked') + '">' + sectionsHtml() + '</div>' +
+      view().innerHTML = top() + head + (result && !result.key ? '' : '<div class="' + (owner || result ? '' : 'qz-locked') + '">' + sectionsHtml() + '</div>') +
         (result ? '' : '<div class="card"><button class="btn green full" id="qzSubmit">📨 ' + t('submitQuiz') + '</button></div>');
+    };
+    // Answers stay on the teacher's side until the teacher publishes them (quiz.reveal); until then the
+    // student only gets the counts that the teacher's gradebook writes into results/{attemptId}.
+    let myRes = [], unRes = null;
+    const resHtml = () => {
+      const r = result && myRes.find((x) => x.id === result.id);
+      if (!r) return '<p class="muted">⏳ ' + t('grading') + '</p>';
+      return '<div class="qz-counts"><div class="ok"><b>' + r.correct + '</b><span>' + t('nRight') + '</span></div><div class="bad"><b>' + r.wrong + '</b><span>' + t('nWrong') + '</span></div>' +
+        (r.blank ? '<div><b>' + r.blank + '</b><span>' + t('nBlank') + '</span></div>' : '') + '</div><p class="small muted">' + r.correct + ' / ' + r.total + ' · ' + pct(r.correct, r.total) + '%</p>';
     };
     const showResult = async (att) => {
       let key = null;
-      try { key = await HA.api.getQuizKey(cid, qid); } catch (e) { key = null; }
-      result = { answers: att.answers, key }; render(); window.scrollTo(0, 0);
+      if (owner || quiz.reveal) { try { key = await HA.api.getQuizKey(cid, qid); } catch (e) { key = null; } }
+      result = { answers: att.answers, key, id: att.id }; render(); window.scrollTo(0, 0);
+      if (!key && !owner && !unRes) {
+        unRes = HA.api.watchMyResults(cid, qid, (list) => { myRes = list; const el = $('#qzRes'); if (el) el.innerHTML = resHtml(); });
+        const off = () => { if (unRes) unRes(); unRes = null; window.removeEventListener('hashchange', off); }; window.addEventListener('hashchange', off);
+      }
     };
     if (!owner && prog && prog.status === 'doing' && canDo() && validName(prog.name, prefix)) begin(true);
     else if (mine.length) await showResult(mine[mine.length - 1]); else render();
@@ -509,7 +533,7 @@
         stopClock();
         try { localStorage.removeItem(store); } catch (err) { /* ignore */ }
         if (auto) HA.ui.toast(t('timeUp'), 'bad');
-        await showResult(att);
+        await showResult(Object.assign({ id }, att));
       } catch (err) { if (btn) btn.disabled = false; HA.ui.toast(err.message, 'bad'); }
     }
     view().onclick = async (e) => {
@@ -545,6 +569,15 @@
       if (!quiz || !key) throw new Error('404');
     } catch (e) { view().innerHTML = errBox(e); return; }
     const qs = flat(quiz.sections); const N = qs.length;
+    const graded = new Set((await HA.api.listResults(cid, qid).catch(() => [])).map((r) => r.id));
+    const grade = async () => {
+      for (const a of atts) {
+        if (graded.has(a.id)) continue;
+        graded.add(a.id);
+        const ans = a.answers || []; const correct = scoreOf(ans, key.ans); const blank = key.ans.filter((x, i) => !(ans[i] >= 0)).length;
+        HA.api.saveResult(cid, a.id, { quizId: qid, uid: a.uid, correct, wrong: N - correct - blank, blank, total: N, created: Date.now() }).catch((e) => { graded.delete(a.id); console.warn(e); });
+      }
+    };
     let live = [];
     const drawLive = () => {
       const el = $('#live'); if (!el) return;
@@ -560,7 +593,9 @@
     };
     const unwatch = HA.api.watchProgress(cid, qid, (list) => { live = list; drawLive(); });
     const tick = setInterval(drawLive, 15000);
-    const offHash = () => { unwatch(); clearInterval(tick); window.removeEventListener('hashchange', offHash); };
+    let first = true;
+    const unAtt = HA.api.watchAttempts(cid, qid, (list) => { atts = list; grade(); if (first) { first = false; return; } render(); });
+    const offHash = () => { unwatch(); unAtt(); clearInterval(tick); window.removeEventListener('hashchange', offHash); };
     window.addEventListener('hashchange', offHash);
     const render = () => {
       atts.forEach((a) => { a.score = scoreOf(a.answers || [], key.ans); a.first = a.id === qid + '_' + a.uid; });
@@ -581,6 +616,8 @@
       const members = (c.members || []).filter((u) => u !== c.ownerUid);
       const notDone = members.filter((u) => !byUser[u]).length;
       view().innerHTML = '<a class="back" href="#/class/' + esc(cid) + '">← ' + esc(c.name) + '</a><div class="page-head"><h1>📊 ' + esc(quiz.title) + '</h1></div>' +
+        '<div class="card qz-reveal ' + (quiz.reveal ? 'on' : '') + '"><div><b>' + (quiz.reveal ? '📢 ' + t('revealOn') : '🔒 ' + t('revealOff')) + '</b><p class="small muted">' + t('revealHelp') + '</p></div>' +
+          '<button class="btn ' + (quiz.reveal ? 'ghost' : 'orange') + '" id="revealBtn">' + (quiz.reveal ? '🙈 ' + t('hideAnswers') : '📢 ' + t('publishAnswers')) + '</button></div>' +
         '<div class="row wrap mb"><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz/' + esc(qid) + '">👀 ' + t('takeQuiz') + '</a><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz-edit/' + esc(qid) + '">' + t('edit') + '</a><button class="btn blue sm" id="csv">⬇️ ' + t('exportCsv') + '</button></div>' +
         '<div class="qz-stats"><div class="card"><b>' + rows.length + '</b><span>' + t('submittedN') + '</span></div><div class="card"><b>' + notDone + '</b><span>' + t('notSubmitted') + '</span></div>' +
         '<div class="card"><b>' + (Math.round(avg * 10) / 10) + ' / ' + N + '</b><span>' + t('average') + ' (' + t('firstScore') + ')</span></div></div>' +
@@ -594,6 +631,12 @@
           stats.map((s) => '<tr><td>Q' + s.q.no + '</td><td><div class="bar sm"><i style="width:' + Math.round(s.rate * 100) + '%"></i></div>' + Math.round(s.rate * 100) + '%</td>' + s.q.opts.map((o, k) => '<td' + (k === key.ans[s.i] ? ' class="good-t"' : '') + '>' + (s.cnt[k] || 0) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' : '');
       drawLive();
       view().onclick = async (e) => {
+        if (e.target.id === 'revealBtn') {
+          const on = !quiz.reveal;
+          if (on && !(await HA.ui.confirm(t('publishConfirm')))) return;
+          try { await HA.api.setQuizReveal(cid, qid, on); quiz.reveal = on; render(); HA.ui.toast('✓', 'good'); } catch (err) { HA.ui.toast(err.message, 'bad'); }
+          return;
+        }
         const ev = e.target.closest('[data-events]');
         if (ev) {
           const pr = live.find((x) => x.uid === ev.dataset.events); if (!pr) return;

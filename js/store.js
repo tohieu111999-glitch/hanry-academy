@@ -171,7 +171,7 @@
         const d = db(); d.quizzes = d.quizzes || []; d.quizKeys = d.quizKeys || {};
         const c = d.classes.find((x) => x.id === cid); if (!c || (c.ownerUid !== me().uid && !HA.isAdmin(me()))) throw new Error('403');
         let q = qid && d.quizzes.find((x) => x.id === qid && x.classId === cid);
-        if (!q) { q = { id: uid(), classId: cid, created: Date.now() }; d.quizzes.push(q); }
+        if (!q) { q = { id: qid || uid(), classId: cid, created: Date.now() }; d.quizzes.push(q); }
         Object.assign(q, quiz, { ownerUid: me().uid, updated: Date.now() }); d.quizKeys[q.id] = key; put(d); return q.id;
       },
       async deleteQuiz(cid, qid) { const d = db(); d.quizzes = (d.quizzes || []).filter((q) => q.id !== qid); d.attempts = (d.attempts || []).filter((a) => a.quizId !== qid); put(d); },

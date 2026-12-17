@@ -100,6 +100,7 @@
     publishAnswers: ['Công bố đáp án', 'Publish answers', '公布答案', '公布答案', '解答を公開'],
     hideAnswers: ['Ẩn đáp án', 'Hide answers', '隐藏答案', '隱藏答案', '解答を隠す'],
     publishConfirm: ['Công bố đáp án cho học sinh đã nộp bài? Học sinh sẽ xem được câu nào đúng/sai và đáp án.', 'Publish answers to students who submitted?', '确定公布答案？已交卷的学生将看到对错与答案。', '確定公布答案？已交卷的學生將看到對錯與答案。', '提出済みの生徒に解答を公開しますか？'],
+    assigned: ['Đã giao', 'Assigned', '已开放', '已開放', '配布済み'],
     noAttempts: ['Chưa có ai nộp bài.', 'No submissions yet.', '还没有人交卷。', '還沒有人交卷。', 'まだ提出はありません。']
   });
 
@@ -332,19 +333,28 @@
       const a = e.target.closest('[data-assign]'); if (!a) return;
       e.stopPropagation();
       const [b, classes] = await Promise.all([HA.api.getBank(a.dataset.assign), HA.api.allClasses()]);
+      // classes that already have this quiz (one copy per class)
+      const has = {};
+      await Promise.all(classes.map(async (c) => { const l = await HA.api.listQuizzes(c.id).catch(() => []); has[c.id] = l.filter((q) => q.bankId === b.id).length; }));
       const m = HA.ui.modal('<h3>🔓 ' + esc(b.title) + '</h3><p class="small muted">' + t('bankAssignHelp') + '</p>' +
-        (classes.length ? '<ul class="plain">' + classes.map((c) => '<li><label class="chk"><input type="checkbox" value="' + esc(c.id) + '"> <b>' + esc(c.name) + '</b> <small class="muted">🎓 ' + esc(c.ownerName || '') + ' · 👥 ' + (c.members || []).length + '</small></label></li>').join('') + '</ul>' : '<p class="muted">—</p>') +
+        (classes.length ? '<ul class="plain">' + classes.map((c) => '<li><label class="chk"><input type="checkbox" value="' + esc(c.id) + '"' + (has[c.id] ? ' disabled' : '') + '> <b>' + esc(c.name) + '</b> <small class="muted">🎓 ' + esc(c.ownerName || '') + ' · 👥 ' + (c.members || []).length + '</small>' +
+          (has[c.id] ? ' <span class="badge good">✅ ' + t('assigned') + (has[c.id] > 1 ? ' ×' + has[c.id] : '') + '</span>' : '') + '</label></li>').join('') + '</ul>' : '<p class="muted">—</p>') +
         '<button class="btn green full" id="doAssign">🔓 ' + t('bankAssign') + '</button>');
-      $('#doAssign', m).onclick = async () => {
-        const ids = $$('input:checked', m).map((x) => x.value); if (!ids.length) return;
+      $('#doAssign', m).onclick = async (ev) => {
+        const ids = $$('input:checked:not(:disabled)', m).map((x) => x.value); if (!ids.length) return;
+        ev.target.disabled = true;
         try {
           for (const cid of ids) {
-            const q = { title: b.title, reveal: false, n: b.n, idPrefix: b.idPrefix == null ? 'S411' : b.idPrefix, script: b.script || 't', sections: b.sections, open: false, openAt: 0, closeAt: 0, timeLimit: 0, bankId: b.id };
-            await HA.api.saveQuiz(cid, null, q, { ans: b.ans, exp: b.exp || [] });
+            // fixed id per class+bank quiz: a second click can never make a second copy
+            const qid = 'bank_' + b.id;
+            if (await HA.api.getQuiz(cid, qid).catch(() => null)) continue;
+            if ((await HA.api.listQuizzes(cid)).some((q) => q.bankId === b.id)) continue;
+            const q = { title: b.title, reveal: false, n: b.n, idPrefix: b.idPrefix == null ? 'S411' : b.idPrefix, script: b.script || 't', sections: b.sections, open: false, openAt: 0, closeAt: 0, timeLimit: 0, bankId: b.id, created: Date.now() };
+            await HA.api.saveQuiz(cid, qid, q, { ans: b.ans, exp: b.exp || [] });
             await HA.api.setClassQuizOn(cid, true);
           }
           HA.ui.closeModal(); HA.ui.toast('✓ ' + ids.length, 'good'); HA.dispatch(true);
-        } catch (err) { HA.ui.toast(err.message, 'bad'); }
+        } catch (err) { ev.target.disabled = false; HA.ui.toast(err.message, 'bad'); }
       };
     };
   };

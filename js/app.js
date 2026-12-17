@@ -5,6 +5,12 @@
   const S = HA.state;
   const view = () => $('#view');
 
+  /* In-app browsers (LINE, Facebook, Zalo…) break Google sign-in. LINE can be told to open the real browser. */
+  const UA = navigator.userAgent || '';
+  HA.inApp = /FBAN|FBAV|FB_IAB|Instagram|\bLine\/|Zalo|MicroMessenger|KAKAOTALK|TikTok|musical_ly|Messenger/i.test(UA);
+  HA.extUrl = () => { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); return u.toString(); };
+  if (/\bLine\//i.test(UA) && !/openExternalBrowser=1/.test(location.search)) { try { location.replace(HA.extUrl()); } catch (e) {} }
+
   /* ---------- Shell ---------- */
   function navItems() {
     const u = S.user;
@@ -117,7 +123,9 @@
     const m = HA.ui.modal(
       '<div class="center"><div class="logo big"><span class="logo-mark">H</span></div><h3>Hanry Academy</h3></div>' +
       (local ? '<p class="note">' + t('localModeNote') + '</p>' : '') +
-      (local ? '' : '<button class="btn white full" id="l-google">G ' + t('loginGoogle') + '</button><div class="or-line"><span>' + t('orWord') + '</span></div>') +
+      (local ? '' : HA.inApp
+        ? '<div class="note warn"><p>⚠️ ' + t('inAppWarn') + '</p><button class="btn white full" id="l-ext">🌐 ' + t('openBrowser') + '</button></div><div class="or-line"><span>' + t('orWord') + '</span></div>'
+        : '<button class="btn white full" id="l-google">G ' + t('loginGoogle') + '</button><div class="or-line"><span>' + t('orWord') + '</span></div>') +
       '<div class="seg-tabs"><button class="seg-btn" data-tab="login">' + t('tabLogin') + '</button><button class="seg-btn" data-tab="signup">' + t('tabSignup') + '</button></div>' +
       '<label class="fl">' + t('loginId') + '<input class="input" id="l-id" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="S411234"><small class="muted">' + t('loginIdHint') + '</small></label>' +
       '<label class="fl l-su">' + t('fullName') + '<input class="input" id="l-name" maxlength="40" autocomplete="name"></label>' +
@@ -140,6 +148,10 @@
     $$('[data-tab]', m).forEach((b) => { b.onclick = () => setMode(b.dataset.tab); });
     const agreed = () => { if ($('#l-agree', m).checked) return true; HA.ui.toast(t('mustAgree'), 'bad'); return false; };
     const done = () => { HA.LS.set('ha_consent', { terms: HA.config.legalUpdated, at: Date.now() }); HA.ui.closeModal(); };
+    if ($('#l-ext', m)) $('#l-ext', m).onclick = async () => {
+      if (/\bLine\//i.test(UA)) { location.href = HA.extUrl(); return; }
+      try { await navigator.clipboard.writeText(location.href.split('?')[0].split('#')[0]); HA.ui.toast(t('linkCopied'), 'good'); } catch (e) { HA.ui.toast(location.origin + location.pathname); }
+    };
     if ($('#l-google', m)) $('#l-google', m).onclick = async () => { if (!agreed()) return; try { await HA.api.signIn(); done(); } catch (err) { HA.ui.toast(err.message || String(err), 'bad'); } };
     $('#l-forgot', m).onclick = async () => {
       const id = $('#l-id', m).value.trim(); if (!id) { $('#l-id', m).focus(); return HA.ui.toast(t('loginId'), 'bad'); }

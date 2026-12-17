@@ -716,3 +716,7 @@ details > summary.lbl { cursor: pointer; }
 .qz-counts .bad { border-color: var(--red); } .qz-counts .bad b { color: var(--red-d); }
 .qz-reveal { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-color: var(--orange, #ff9600); margin-bottom: 1rem; }
 .qz-reveal.on { border-color: var(--green); } .qz-reveal > div { flex: 1 1 260px; } .qz-reveal p { margin: 4px 0 0; }
+.or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; margin: 14px 0; }
+.or-line::before, .or-line::after { content: ''; flex: 1; height: 2px; background: var(--line); }
+.seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.seg-tabs .seg-btn.on { border-color: var(--blue); background: rgba(28, 176, 246, .12); color: var(--blue-d); }

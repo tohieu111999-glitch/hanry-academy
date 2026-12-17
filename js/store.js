@@ -95,6 +95,11 @@
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const genCode = (n) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint32Array(n)); for (let i = 0; i < n; i++) s += a[r[i] % a.length]; return s; };
   HA.genCode = genCode;
+  // Accounts without Gmail: a username (e.g. student number S411234) is stored as <username>@<ID_DOMAIN>
+  const ID_DOMAIN = 'id.hanry-academy.firebaseapp.com';
+  HA.loginToEmail = (login) => { login = String(login || '').trim().toLowerCase(); return login.includes('@') ? login : login + '@' + ID_DOMAIN; };
+  HA.isIdEmail = (email) => String(email || '').endsWith('@' + ID_DOMAIN);
+  HA.loginName = (email) => (HA.isIdEmail(email) ? String(email).split('@')[0].toUpperCase() : email);
 
   /* =========================================================
    * LOCAL ADAPTER — everything in this browser (demo / offline)
@@ -122,6 +127,17 @@
         listeners.forEach((cb) => cb(pub(u)));
       },
       async signOut() { LS.del('ha_session'); listeners.forEach((cb) => cb(null)); },
+      async signInPassword(login, password) {
+        const email = HA.loginToEmail(login); const d = db();
+        if (!d.users[email]) throw new Error(HA.t('errWrongPw'));
+        return A.signIn({ email, password });
+      },
+      async signUp(login, password, name) {
+        const email = HA.loginToEmail(login);
+        if (db().users[email]) throw new Error(HA.t('errInUse'));
+        return A.signIn({ email, password, name });
+      },
+      async resetPassword() { throw new Error(HA.t('resetNoEmail')); },
       async deleteAccount() {
         const d = db(); const u = me(); if (!u) return;
         delete d.users[u.email]; d.lessons = d.lessons.filter((l) => l.ownerUid !== u.uid);
@@ -277,6 +293,13 @@
     const FV = firebase.firestore.FieldValue;
     const me = () => S.user;
     const all = (snap) => snap.docs.map((d) => Object.assign({ id: d.id }, d.data()));
+    let pendingName = null;
+    const authErr = (e) => {
+      const c = (e && e.code) || '';
+      const k = /email-already-in-use/.test(c) ? 'errInUse' : /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? 'errWrongPw'
+        : /weak-password/.test(c) ? 'errWeakPw' : /operation-not-allowed|admin-restricted/.test(c) ? 'errNotEnabled' : /too-many-requests/.test(c) ? 'errTooMany' : /invalid-email/.test(c) ? 'badLoginId' : '';
+      return new Error(k ? HA.t(k) : (e && e.message) || String(e));
+    };
     const A = {
       mode: 'firebase',
       onAuth(cb) {
@@ -285,7 +308,8 @@
           const ref = fs.collection('users').doc(fu.uid);
           let snap = await ref.get().catch(() => null);
           if (!snap || !snap.exists) {
-            await ref.set({ email: fu.email.toLowerCase(), name: fu.displayName || fu.email.split('@')[0], role: 'student', created: Date.now() }).catch(console.warn);
+            await ref.set({ email: fu.email.toLowerCase(), name: String(pendingName || fu.displayName || HA.loginName(fu.email).split('@')[0]).slice(0, 80), role: 'student', created: Date.now() }).catch(console.warn);
+            pendingName = null;
             snap = await ref.get().catch(() => null);
           }
           const d = (snap && snap.data()) || {};
@@ -295,6 +319,23 @@
         });
       },
       async signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await auth.signInWithPopup(p); },
+      async signInPassword(login, password) {
+        try { await auth.signInWithEmailAndPassword(HA.loginToEmail(login), password); } catch (e) { throw authErr(e); }
+      },
+      async signUp(login, password, name) {
+        const email = HA.loginToEmail(login);
+        pendingName = name;
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          await cred.user.updateProfile({ displayName: name }).catch(() => {});
+          if (!HA.isIdEmail(email)) cred.user.sendEmailVerification().catch(() => {});
+        } catch (e) { pendingName = null; throw authErr(e); }
+      },
+      async resetPassword(login) {
+        const email = HA.loginToEmail(login);
+        if (HA.isIdEmail(email)) throw new Error(HA.t('resetNoEmail'));
+        try { await auth.sendPasswordResetEmail(email); } catch (e) { throw authErr(e); }
+      },
       async signOut() { await auth.signOut(); },
       async deleteAccount() {
         const u = me(); if (!u) return;

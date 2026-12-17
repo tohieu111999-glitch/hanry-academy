@@ -98,6 +98,7 @@ service cloud.firestore {
       allow create: if isTeacher()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.members.size() == 0
+        && !('quizOn' in request.resource.data)
         && str(request.resource.data.name, 80) && str(request.resource.data.ownerName, 80)
         && getAfter(/databases/$(database)/documents/classCodes/$(request.resource.data.code)).data.classId == id;
       allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
@@ -113,13 +114,83 @@ service cloud.firestore {
           || (resource.data.ownerUid == request.auth.uid
             && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0)
         );
+      // Admin bật/tắt bài kiểm tra cho học viên của từng lớp
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quizOn'])
+        && request.resource.data.quizOn is bool;
       allow delete: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+
+      // ----- Bài kiểm tra của lớp -----
+      // quizzes: câu hỏi (không có đáp án) — thành viên lớp đọc, chỉ giáo viên chủ lớp ghi
+      // quizKeys: đáp án + giải thích — chỉ chủ lớp; học viên chỉ đọc được SAU KHI đã nộp bài (và giáo viên cho xem đáp án)
+      // attempts: bài làm — học viên chỉ tạo bài của chính mình (không tự ghi điểm), điểm được tính lại từ đáp án
+      function classDoc() { return get(/databases/$(database)/documents/classes/$(id)).data; }
+      function classOwner() { return signedIn() && classDoc().ownerUid == request.auth.uid; }
+      function classManager() { return classOwner() || isAdmin(); }
+      // học viên chỉ thấy bài kiểm tra khi admin đã bật cho lớp (quizOn)
+      function classMember() { return signedIn() && request.auth.uid in classDoc().members && classDoc().get('quizOn', false) == true; }
+      function quizDoc(q) { return get(/databases/$(database)/documents/classes/$(id)/quizzes/$(q)).data; }
+      match /quizzes/{q} {
+        allow read: if classManager() || classMember();
+        allow create, update: if classManager()
+          && request.resource.data.ownerUid is string
+          && str(request.resource.data.title, 200) && request.resource.data.title.size() > 0
+          && request.resource.data.open is bool && request.resource.data.reveal is bool
+          && request.resource.data.sections is list && request.resource.data.sections.size() <= 40
+          && request.resource.data.n is int && request.resource.data.n > 0 && request.resource.data.n <= 300;
+        allow delete: if classManager();
+      }
+      match /quizKeys/{q} {
+        allow read: if classManager() || (classMember() && quizDoc(q).reveal == true
+          && exists(/databases/$(database)/documents/classes/$(id)/attempts/$(q + '_' + request.auth.uid)));
+        allow write: if classManager()
+          && (request.resource == null || (request.resource.data.ans is list && request.resource.data.ans.size() <= 300));
+      }
+      match /attempts/{a} {
+        allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if classMember()
+          && request.resource.data.keys().hasOnly(['quizId', 'uid', 'name', 'answers', 'created'])
+          && request.resource.data.uid == request.auth.uid
+          && str(request.resource.data.name, 80)
+          && request.resource.data.answers is list && request.resource.data.answers.size() <= 300
+          && request.resource.data.created is int
+          && quizDoc(request.resource.data.quizId).open == true
+          && request.time.toMillis() >= quizDoc(request.resource.data.quizId).get('openAt', 0)
+          && (quizDoc(request.resource.data.quizId).get('closeAt', 0) == 0
+            || request.time.toMillis() <= quizDoc(request.resource.data.quizId).get('closeAt', 0) + 300000)
+          && (a == request.resource.data.quizId + '_' + request.auth.uid
+            || a.matches(request.resource.data.quizId + '_' + request.auth.uid + '_[0-9]+'));
+        allow delete: if classManager();
+      }
+      // progress: tiến độ + nhật ký rời trang / chụp màn hình của từng học viên; số đếm chỉ được tăng, không được giảm
+      match /progress/{pid} {
+        allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create, update: if classMember()
+          && request.resource.data.keys().hasOnly(['quizId', 'uid', 'name', 'answered', 'total', 'status', 'started', 'updated', 'leaves', 'awayMs', 'shots', 'copies', 'away', 'events'])
+          && request.resource.data.uid == request.auth.uid
+          && pid == request.resource.data.quizId + '_' + request.auth.uid
+          && str(request.resource.data.name, 80)
+          && request.resource.data.events is list && request.resource.data.events.size() <= 300
+          && request.resource.data.status in ['doing', 'submitted']
+          && quizDoc(request.resource.data.quizId).open == true
+          && request.time.toMillis() >= quizDoc(request.resource.data.quizId).get('openAt', 0)
+          && (quizDoc(request.resource.data.quizId).get('closeAt', 0) == 0
+            || request.time.toMillis() <= quizDoc(request.resource.data.quizId).get('closeAt', 0) + 300000)
+          && (resource == null || (request.resource.data.leaves >= resource.data.leaves
+            && request.resource.data.shots >= resource.data.shots
+            && request.resource.data.copies >= resource.data.copies));
+        allow delete: if classManager();
+      }
     }
     match /classCodes/{code} {
       allow get: if signedIn();
       allow list: if false;
       allow create: if isTeacher() && request.resource.data.ownerUid == request.auth.uid && code.size() == 6;
       allow delete: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // ---------- Ngân hàng đề (chỉ admin) — đề + đáp án; admin giao đề vào lớp ----------
+    match /quizBank/{id} {
+      allow read, write: if isAdmin();
     }
 
     // ---------- Licensed books (chỉ Gmail được cấp quyền) ----------

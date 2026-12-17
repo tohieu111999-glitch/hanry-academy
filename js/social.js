@@ -51,15 +51,19 @@
     if (!S.user) { view().innerHTML = needLogin(); return; }
     view().innerHTML = '<div class="loading">' + t('loading') + '</div>';
     try {
-      const c = (await HA.api.myClasses()).find((x) => x.id === id);
+      let c = (await HA.api.myClasses()).find((x) => x.id === id);
+      if (!c && HA.isAdmin(S.user)) c = await HA.api.getClass(id);
       if (!c) throw new Error(t('classNotFound'));
       const owner = c.ownerUid === S.user.uid;
+      const manage = owner || HA.isAdmin(S.user);
       const lessons = await HA.api.listLessons({ classId: id });
       view().innerHTML = '<a class="back" href="#/classes">← ' + t('navClasses') + '</a><div class="card class-hero"><span class="cc-icon big">🏫</span><div><h1>' + esc(c.name) + '</h1><p>👨‍🏫 ' + esc(c.ownerName || '') + ' · ' + (c.members || []).length + ' ' + t('members') + '</p>' +
         (owner ? '<p>' + t('classCode') + ': <code class="big-code">' + esc(c.code) + '</code> <button class="btn sm ghost" id="copyCode">' + t('copy') + '</button></p>' : '') + '</div></div>' +
         '<div class="row wrap mb">' + (owner ? '<a class="btn green" href="#/compose?class=' + esc(id) + '">✍️ ' + t('compose') + '</a><button class="btn red" id="delClass">' + t('delete') + '</button>' : '<button class="btn ghost" id="leave">🚪 ' + t('leaveClass') + '</button>') + '</div>' +
+        '<div id="quizBox"></div><h2 class="sec-title">📰 ' + t('navCommunity') + '</h2>' +
         '<div class="feed">' + (lessons.length ? lessons.map((P) => HA.feed.card(Object.assign(P, { user: true }))).join('') : '<div class="empty card">📭 ' + t('noPosts') + '</div>') + '</div>';
       HA.feed.fillReactions(view(), lessons);
+      if (HA.quiz) HA.quiz.box($('#quizBox'), c, manage);
       const act = HA.feed.actions(view(), lessons);
       view().onclick = async (e) => {
         if (e.target.id === 'copyCode') { navigator.clipboard && navigator.clipboard.writeText(c.code); HA.ui.toast(t('copied'), 'good'); }
@@ -82,6 +86,8 @@
       '<div class="card"><h3>🔑 ' + t('adminKeys') + '</h3><div class="row"><input class="input" id="keyNote" placeholder="' + t('description') + ' (Cô Lan – THPT A)"><button class="btn purple" id="keyGen">' + t('generate') + '</button></div><ul class="plain" id="keyList"></ul></div>' +
       '<div class="card wide"><h3>📕 ' + t('adminBooks') + '</h3><p class="note">💡 ' + t('bookNote') + '</p><form id="bookForm" class="grid2"><input class="input" name="title" required maxlength="160" placeholder="' + t('bookTitle') + '"><input class="input" name="author" maxlength="120" placeholder="' + t('author') + ' / NXB"><input class="input" name="url" maxlength="500" placeholder="' + t('bookLink') + '"><input class="input" name="cover" maxlength="4" placeholder="📕"><select class="input" name="visibility"><option value="admin">🛡️ ' + t('visAdmin') + '</option><option value="access">📧 ' + t('visAccess') + '</option><option value="public">🌐 ' + t('visPublicBook') + '</option></select><input class="input" name="price" type="number" min="0" step="1000" placeholder="' + t('bookPrice') + ' (0 = ' + t('free') + ')"><textarea class="input" name="desc" rows="2" maxlength="1000" placeholder="' + t('description') + '"></textarea><textarea class="input zh" name="content" rows="2" maxlength="20000" placeholder="(Tuỳ chọn) Nội dung văn bản"></textarea><input type="hidden" name="id"><button class="btn green">' + t('save') + '</button></form><div id="bookList" class="lc-list"></div></div>' +
       '<div class="card"><h3>🔓 ' + t('adminUnlock') + '</h3><p class="small muted">' + t('adminUnlockD') + '</p><div class="row"><input class="input" id="ulEmail" type="email" placeholder="hocvien@gmail.com"><select class="input" id="ulBook"></select><button class="btn green" id="ulAdd">' + t('unlockBtn') + '</button></div></div>' +
+      (HA.quiz ? HA.quiz.bankCard() : '') +
+      '<div class="card wide"><h3>🏫 ' + t('adminClassQuiz') + '</h3><p class="small muted">' + t('adminClassQuizD') + '</p><div id="clsList"></div></div>' +
       '<div class="card wide"><h3>🚩 ' + t('adminReports') + '</h3><div id="repList"></div></div>' +
       '<div class="card wide"><h3>📝 ' + t('adminLessons') + '</h3><div id="modList" class="lc-list"></div></div></div>';
     const A = HA.api;
@@ -94,11 +100,17 @@
     const loadMod = async () => { modList = (await A.listLessons({})).map((P) => Object.assign(P, { user: true })); $('#modList').innerHTML = modList.map((P) => HA.feed.card(P)).join('') || '<p class="muted">—</p>'; };
     const loadLocks = async () => { const l = await HA.examLocks(true); $('#lockList').innerHTML = Object.keys(HA.examPacks || {}).map((k) => '<li><span>' + esc(t(HA.examPacks[k])) + '</span><button class="btn sm ' + (l.includes(k) ? 'red' : 'ghost') + '" data-lock="' + esc(k) + '" data-on="' + (l.includes(k) ? 1 : 0) + '">' + (l.includes(k) ? '🔒 ' + t('lockedW') : '🔓 ' + t('openW')) + '</button></li>').join(''); };
     const safe = (fn) => fn().catch((e) => HA.ui.toast(e.message, 'bad'));
-    [loadAcc, loadKeys, loadBooks, loadReps, loadMod, loadLocks].forEach(safe);
+    const loadCls = async () => {
+      const l = (await A.allClasses()).sort((a, b) => (b.created || 0) - (a.created || 0));
+      $('#clsList').innerHTML = l.length ? '<table class="tbl"><tr><th>' + t('className') + '</th><th>🎓</th><th>👥</th><th></th></tr>' + l.map((c) => '<tr><td><a href="#/class/' + esc(c.id) + '">' + esc(c.name) + '</a><br><small><code>' + esc(c.code || '') + '</code></small></td><td>' + esc(c.ownerName || '') + '</td><td>' + (c.members || []).length + '</td><td><button class="btn sm ' + (c.quizOn ? 'green' : 'ghost') + '" data-quiz-on="' + esc(c.id) + '" data-on="' + (c.quizOn ? 1 : 0) + '">' + (c.quizOn ? '✅ ' + t('quizDisable') : '🔒 ' + t('quizEnable')) + '</button></td></tr>').join('') + '</table>' : '<p class="muted">—</p>';
+    };
+    [loadAcc, loadKeys, loadBooks, loadReps, loadMod, loadLocks, loadCls].forEach(safe);
+    if (HA.quiz) safe(HA.quiz.bankInit);
     view().onclick = async (e) => {
       const d = e.target.dataset;
       try {
         if (e.target.id === 'accAdd') { const em = $('#accEmail').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return HA.ui.toast(t('invalidEmail'), 'bad'); await A.addAccess(em); $('#accEmail').value = ''; loadAcc(); }
+        if (d.quizOn) { await A.setClassQuizOn(d.quizOn, d.on !== '1'); loadCls(); }
         if (d.rmAcc && (await HA.ui.confirm(t('confirmDelete')))) { await A.removeAccess(d.rmAcc); loadAcc(); }
         if (e.target.id === 'keyGen') { const k = await A.createKey($('#keyNote').value.trim()); HA.ui.toast(k.key, 'good'); $('#keyNote').value = ''; loadKeys(); }
         if (d.copy) { navigator.clipboard && navigator.clipboard.writeText(d.copy); HA.ui.toast(t('copied'), 'good'); }

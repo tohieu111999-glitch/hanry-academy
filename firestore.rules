@@ -154,8 +154,30 @@ service cloud.firestore {
           && request.resource.data.answers is list && request.resource.data.answers.size() <= 300
           && request.resource.data.created is int
           && quizDoc(request.resource.data.quizId).open == true
+          && request.time.toMillis() >= quizDoc(request.resource.data.quizId).get('openAt', 0)
+          && (quizDoc(request.resource.data.quizId).get('closeAt', 0) == 0
+            || request.time.toMillis() <= quizDoc(request.resource.data.quizId).get('closeAt', 0) + 300000)
           && (a == request.resource.data.quizId + '_' + request.auth.uid
             || a.matches(request.resource.data.quizId + '_' + request.auth.uid + '_[0-9]+'));
+        allow delete: if classManager();
+      }
+      // progress: tiến độ + nhật ký rời trang / chụp màn hình của từng học viên; số đếm chỉ được tăng, không được giảm
+      match /progress/{pid} {
+        allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create, update: if classMember()
+          && request.resource.data.keys().hasOnly(['quizId', 'uid', 'name', 'answered', 'total', 'status', 'started', 'updated', 'leaves', 'awayMs', 'shots', 'copies', 'away', 'events'])
+          && request.resource.data.uid == request.auth.uid
+          && pid == request.resource.data.quizId + '_' + request.auth.uid
+          && str(request.resource.data.name, 80)
+          && request.resource.data.events is list && request.resource.data.events.size() <= 300
+          && request.resource.data.status in ['doing', 'submitted']
+          && quizDoc(request.resource.data.quizId).open == true
+          && request.time.toMillis() >= quizDoc(request.resource.data.quizId).get('openAt', 0)
+          && (quizDoc(request.resource.data.quizId).get('closeAt', 0) == 0
+            || request.time.toMillis() <= quizDoc(request.resource.data.quizId).get('closeAt', 0) + 300000)
+          && (resource == null || (request.resource.data.leaves >= resource.data.leaves
+            && request.resource.data.shots >= resource.data.shots
+            && request.resource.data.copies >= resource.data.copies));
         allow delete: if classManager();
       }
     }
@@ -164,6 +186,11 @@ service cloud.firestore {
       allow list: if false;
       allow create: if isTeacher() && request.resource.data.ownerUid == request.auth.uid && code.size() == 6;
       allow delete: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // ---------- Ngân hàng đề (chỉ admin) — đề + đáp án; admin giao đề vào lớp ----------
+    match /quizBank/{id} {
+      allow read, write: if isAdmin();
     }
 
     // ---------- Licensed books (chỉ Gmail được cấp quyền) ----------

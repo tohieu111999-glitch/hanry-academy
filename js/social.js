@@ -86,6 +86,7 @@
       '<div class="card"><h3>🔑 ' + t('adminKeys') + '</h3><div class="row"><input class="input" id="keyNote" placeholder="' + t('description') + ' (Cô Lan – THPT A)"><button class="btn purple" id="keyGen">' + t('generate') + '</button></div><ul class="plain" id="keyList"></ul></div>' +
       '<div class="card wide"><h3>📕 ' + t('adminBooks') + '</h3><p class="note">💡 ' + t('bookNote') + '</p><form id="bookForm" class="grid2"><input class="input" name="title" required maxlength="160" placeholder="' + t('bookTitle') + '"><input class="input" name="author" maxlength="120" placeholder="' + t('author') + ' / NXB"><input class="input" name="url" maxlength="500" placeholder="' + t('bookLink') + '"><input class="input" name="cover" maxlength="4" placeholder="📕"><select class="input" name="visibility"><option value="admin">🛡️ ' + t('visAdmin') + '</option><option value="access">📧 ' + t('visAccess') + '</option><option value="public">🌐 ' + t('visPublicBook') + '</option></select><input class="input" name="price" type="number" min="0" step="1000" placeholder="' + t('bookPrice') + ' (0 = ' + t('free') + ')"><textarea class="input" name="desc" rows="2" maxlength="1000" placeholder="' + t('description') + '"></textarea><textarea class="input zh" name="content" rows="2" maxlength="20000" placeholder="(Tuỳ chọn) Nội dung văn bản"></textarea><input type="hidden" name="id"><button class="btn green">' + t('save') + '</button></form><div id="bookList" class="lc-list"></div></div>' +
       '<div class="card"><h3>🔓 ' + t('adminUnlock') + '</h3><p class="small muted">' + t('adminUnlockD') + '</p><div class="row"><input class="input" id="ulEmail" type="email" placeholder="hocvien@gmail.com"><select class="input" id="ulBook"></select><button class="btn green" id="ulAdd">' + t('unlockBtn') + '</button></div></div>' +
+      (HA.quiz ? HA.quiz.bankCard() : '') +
       '<div class="card wide"><h3>🏫 ' + t('adminClassQuiz') + '</h3><p class="small muted">' + t('adminClassQuizD') + '</p><div id="clsList"></div></div>' +
       '<div class="card wide"><h3>🚩 ' + t('adminReports') + '</h3><div id="repList"></div></div>' +
       '<div class="card wide"><h3>📝 ' + t('adminLessons') + '</h3><div id="modList" class="lc-list"></div></div></div>';
@@ -104,6 +105,7 @@
       $('#clsList').innerHTML = l.length ? '<table class="tbl"><tr><th>' + t('className') + '</th><th>🎓</th><th>👥</th><th></th></tr>' + l.map((c) => '<tr><td><a href="#/class/' + esc(c.id) + '">' + esc(c.name) + '</a><br><small><code>' + esc(c.code || '') + '</code></small></td><td>' + esc(c.ownerName || '') + '</td><td>' + (c.members || []).length + '</td><td><button class="btn sm ' + (c.quizOn ? 'green' : 'ghost') + '" data-quiz-on="' + esc(c.id) + '" data-on="' + (c.quizOn ? 1 : 0) + '">' + (c.quizOn ? '✅ ' + t('quizDisable') : '🔒 ' + t('quizEnable')) + '</button></td></tr>').join('') + '</table>' : '<p class="muted">—</p>';
     };
     [loadAcc, loadKeys, loadBooks, loadReps, loadMod, loadLocks, loadCls].forEach(safe);
+    if (HA.quiz) safe(HA.quiz.bankInit);
     view().onclick = async (e) => {
       const d = e.target.dataset;
       try {

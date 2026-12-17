@@ -159,7 +159,8 @@
   const flat = (sections) => { const a = []; sections.forEach((s, si) => s.qs.forEach((q) => a.push(Object.assign({ si }, q)))); return a; };
   const scoreOf = (answers, ans) => ans.reduce((n, a, i) => n + (a >= 0 && answers[i] === a ? 1 : 0), 0);
   const isTrad = (txt) => { try { return HA.zh.toSimp(txt) !== txt; } catch (e) { return false; } };
-  const R = (txt, quiz, tip) => HA.zh.render(txt, { script: quiz.script || 's', ruby: !!S.quizPy, tip: tip !== false }).replace(/\n/g, '<br>');
+  // quiz.help = pronunciation + word lookup allowed (teacher, or a student reviewing a submitted attempt)
+  const R = (txt, quiz, tip) => HA.zh.render(txt, { script: quiz.script || 's', ruby: quiz.help !== false && !!S.quizPy, phon: (S.settings && S.settings.phon) || 'pinyin', tip: quiz.help !== false && tip !== false }).replace(/\n/g, '<br>');
   const fmt = (ms) => (ms ? new Date(ms).toLocaleString() : '');
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   const dur = (ms) => { const sec = Math.round(ms / 1000); return sec < 60 ? sec + 's' : Math.floor(sec / 60) + 'm' + String(sec % 60).padStart(2, '0') + 's'; };
@@ -452,6 +453,7 @@
     };
     const top = () => '<a class="back" href="#/class/' + esc(cid) + '">← ' + esc(c.name) + '</a><div class="page-head"><h1>📝 ' + esc(quiz.title) + '</h1></div>';
     const render = () => {
+      quiz.help = owner || !!result;
       if (!started && !result) {
         const w = win();
         view().innerHTML = top() + '<div class="card qz-gate">' + (!quiz.open ? '<div class="note bad">🔒 ' + t('quizClosed') + '</div>' : '') +
@@ -472,13 +474,14 @@
         if (result.key) {
           const sc = scoreOf(result.answers, result.key.ans);
           head = '<div class="card qz-score"><div class="qz-big">' + sc + ' / ' + qs.length + '</div><div>' + t('yourScore') + ' · ' + pct(sc, qs.length) + '%</div>' +
+            '<label class="chk qz-center"><input type="checkbox" id="qzPy"' + (S.quizPy ? ' checked' : '') + '> ' + t('showPinyinQ') + '</label>' +
             '<div class="row center wrap qz-gap">' + (canDo() || owner ? '<button class="btn green" id="qzRetry">🔁 ' + t('retry') + '</button>' : '') + '</div></div>';
         } else head = '<div class="card qz-score"><div class="qz-big">✅</div><p>' + t('submitted') + '</p>' + (canDo() ? '<button class="btn green" id="qzRetry">🔁 ' + t('retry') + '</button>' : '') + '</div>';
       } else {
         head = (!owner && deadline() ? '<div class="qz-clock" id="qzClock"></div>' : '') + '<div class="card qz-head">' + (owner ? '<div class="note">👀 ' + t('previewMode') + '</div>' : '<p>👤 <b>' + esc(name) + '</b></p>') +
           '<div class="qz-prog"><div class="row between"><span>' + t('progress') + '</span><b>' + done + ' / ' + qs.length + '</b></div><div class="bar"><i style="width:' + pct(done, qs.length) + '%"></i></div></div>' +
           '<div class="chips-row"><span class="muted small">' + t('jumpTo') + ':</span>' + quiz.sections.map((s, si) => '<a class="chip" data-jump="qs' + si + '">' + esc(s.title || '#' + (si + 1)) + ' (' + s.qs.length + ')</a>').join('') + '</div>' +
-          '<label class="chk"><input type="checkbox" id="qzPy"' + (S.quizPy ? ' checked' : '') + '> ' + t('showPinyinQ') + '</label></div>';
+          (owner ? '<label class="chk"><input type="checkbox" id="qzPy"' + (S.quizPy ? ' checked' : '') + '> ' + t('showPinyinQ') + '</label>' : '') + '</div>';
       }
       view().innerHTML = top() + head + '<div class="' + (owner || result ? '' : 'qz-locked') + '">' + sectionsHtml() + '</div>' +
         (result ? '' : '<div class="card"><button class="btn green full" id="qzSubmit">📨 ' + t('submitQuiz') + '</button></div>');

@@ -452,6 +452,7 @@
     readingPathD: ['Bài đọc kèm câu hỏi, từ vựng, ngữ pháp và bài tập do Hanry Academy biên soạn.', 'Readings with questions, vocabulary, grammar and exercises by Hanry Academy.', 'Hanry Academy 编写的课文，附问题、生词、语法和练习。', 'Hanry Academy 編寫的課文，附問題、生詞、語法和練習。', 'Hanry Academy による問題・単語・文法・練習付きの読解。'],
     showPinyin: ['Hiện pinyin', 'Show pinyin', '显示拼音', '顯示拼音', 'ピンイン表示'],
     showZhuyin: ['Hiện chú âm', 'Show zhuyin', '显示注音', '顯示注音', '注音表示'],
+    noPermission: ['Không có quyền — hãy đăng xuất rồi đăng nhập lại; nếu vẫn lỗi, báo admin', 'Permission denied — sign out and in again; if it persists, tell the admin', '没有权限——请登出后重新登录；若仍失败请联系管理员', '沒有權限——請登出後重新登入；若仍失敗請聯絡管理員', '権限がありません — 再ログインしても続く場合は管理者へ'],
     other: ['Khác', 'Other', '其他', '其他', 'その他']
   };
   HA.t = function (key) {

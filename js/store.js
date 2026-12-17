@@ -164,6 +164,35 @@
       async leaveClass(id) { const d = db(); const c = d.classes.find((x) => x.id === id); if (c) c.members = c.members.filter((m) => m !== me().uid); put(d); },
       async deleteClass(id) { const d = db(); d.classes = d.classes.filter((c) => !(c.id === id && c.ownerUid === me().uid)); put(d); },
       async myClasses() { const d = db(); const u = me(); if (!u) return []; return d.classes.filter((c) => c.ownerUid === u.uid || c.members.includes(u.uid)); },
+      // ---- Class quizzes (bài kiểm tra) + answer keys + attempts
+      async listQuizzes(cid) { return (db().quizzes || []).filter((q) => q.classId === cid).sort((a, b) => b.created - a.created); },
+      async getQuiz(cid, qid) { return (db().quizzes || []).find((q) => q.classId === cid && q.id === qid) || null; },
+      async saveQuiz(cid, qid, quiz, key) {
+        const d = db(); d.quizzes = d.quizzes || []; d.quizKeys = d.quizKeys || {};
+        const c = d.classes.find((x) => x.id === cid); if (!c || (c.ownerUid !== me().uid && !HA.isAdmin(me()))) throw new Error('403');
+        let q = qid && d.quizzes.find((x) => x.id === qid && x.classId === cid);
+        if (!q) { q = { id: uid(), classId: cid, created: Date.now() }; d.quizzes.push(q); }
+        Object.assign(q, quiz, { ownerUid: me().uid, updated: Date.now() }); d.quizKeys[q.id] = key; put(d); return q.id;
+      },
+      async deleteQuiz(cid, qid) { const d = db(); d.quizzes = (d.quizzes || []).filter((q) => q.id !== qid); d.attempts = (d.attempts || []).filter((a) => a.quizId !== qid); put(d); },
+      async getQuizKey(cid, qid) {
+        const d = db(); const q = (d.quizzes || []).find((x) => x.id === qid); const u = me();
+        const owner = HA.isAdmin(u) || d.classes.some((c) => c.id === cid && c.ownerUid === u.uid);
+        if (!owner && !(q && q.reveal && (d.attempts || []).some((a) => a.id === qid + '_' + u.uid))) throw new Error('403');
+        return (d.quizKeys || {})[qid] || null;
+      },
+      async submitAttempt(cid, qid, { name, answers, first }) {
+        const d = db(); d.attempts = d.attempts || []; const u = me();
+        const q = (d.quizzes || []).find((x) => x.id === qid); if (!q || !q.open) throw new Error(HA.t('quizClosed'));
+        const id = qid + '_' + u.uid + (first ? '' : '_' + Date.now());
+        d.attempts.push({ id, classId: cid, quizId: qid, uid: u.uid, name, answers, created: Date.now() }); put(d); return id;
+      },
+      async allClasses() { return db().classes.slice(); },
+      async getClass(id) { return db().classes.find((c) => c.id === id) || null; },
+      async setClassQuizOn(id, on) { const d = db(); const c = d.classes.find((x) => x.id === id); if (c) c.quizOn = !!on; put(d); },
+      async myAttempts(cid, qid) { const u = me(); return (db().attempts || []).filter((a) => a.classId === cid && a.quizId === qid && a.uid === u.uid); },
+      async quizAttempts(cid, qid) { return (db().attempts || []).filter((a) => a.classId === cid && a.quizId === qid); },
+      async deleteAttempt(cid, aid) { const d = db(); d.attempts = (d.attempts || []).filter((a) => a.id !== aid); put(d); },
       async hasBookAccess() { const u = me(); if (!u) return false; return HA.isAdmin(u) || db().bookAccess.includes(u.email); },
       async listBooks() {
         const u = me(); const acc = await A.hasBookAccess();
@@ -307,6 +336,36 @@
         const [a, b] = await Promise.all([fs.collection('classes').where('ownerUid', '==', u.uid).get(), fs.collection('classes').where('members', 'array-contains', u.uid).get()]);
         return all(a).concat(all(b));
       },
+      // ---- Class quizzes: classes/{cid}/quizzes (questions), quizKeys (answers, owner only until the student submits), attempts
+      async listQuizzes(cid) { return all(await fs.collection('classes').doc(cid).collection('quizzes').get()).sort((a, b) => b.created - a.created); },
+      async getQuiz(cid, qid) { const s = await fs.collection('classes').doc(cid).collection('quizzes').doc(qid).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null; },
+      async saveQuiz(cid, qid, quiz, key) {
+        const c = fs.collection('classes').doc(cid); const ref = qid ? c.collection('quizzes').doc(qid) : c.collection('quizzes').doc();
+        const data = JSON.parse(JSON.stringify(Object.assign({}, quiz, { ownerUid: me().uid, updated: Date.now() })));
+        if (!qid) data.created = Date.now();
+        const b = fs.batch(); b.set(ref, data, { merge: true }); b.set(c.collection('quizKeys').doc(ref.id), JSON.parse(JSON.stringify(key))); await b.commit();
+        return ref.id;
+      },
+      async deleteQuiz(cid, qid) {
+        const c = fs.collection('classes').doc(cid);
+        const at = await c.collection('attempts').where('quizId', '==', qid).get().catch(() => ({ docs: [] }));
+        const b = fs.batch(); at.docs.forEach((d) => b.delete(d.ref)); b.delete(c.collection('quizKeys').doc(qid)); b.delete(c.collection('quizzes').doc(qid)); await b.commit();
+      },
+      async getQuizKey(cid, qid) { const s = await fs.collection('classes').doc(cid).collection('quizKeys').doc(qid).get(); return s.exists ? s.data() : null; },
+      async submitAttempt(cid, qid, { name, answers, first }) {
+        const u = me(); const id = qid + '_' + u.uid + (first ? '' : '_' + Date.now());
+        await fs.collection('classes').doc(cid).collection('attempts').doc(id).set({ quizId: qid, uid: u.uid, name, answers, created: Date.now() });
+        return id;
+      },
+      async myAttempts(cid, qid) {
+        const s = await fs.collection('classes').doc(cid).collection('attempts').where('uid', '==', me().uid).get();
+        return all(s).filter((a) => a.quizId === qid);
+      },
+      async allClasses() { return all(await fs.collection('classes').get()); },
+      async getClass(id) { const s = await fs.collection('classes').doc(id).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null; },
+      async setClassQuizOn(id, on) { await fs.collection('classes').doc(id).update({ quizOn: !!on }); },
+      async quizAttempts(cid, qid) { return all(await fs.collection('classes').doc(cid).collection('attempts').where('quizId', '==', qid).get()); },
+      async deleteAttempt(cid, aid) { await fs.collection('classes').doc(cid).collection('attempts').doc(aid).delete(); },
       async hasBookAccess() {
         const u = me(); if (!u) return false; if (HA.isAdmin(u)) return true;
         const s = await fs.collection('bookAccess').doc(u.email).get().catch(() => null); return !!(s && s.exists);

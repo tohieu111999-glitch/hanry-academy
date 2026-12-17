@@ -161,6 +161,11 @@ service cloud.firestore {
             || a.matches(request.resource.data.quizId + '_' + request.auth.uid + '_[0-9]+'));
         allow delete: if classManager();
       }
+      // results: số câu đúng/sai do bảng điểm của giáo viên chấm (đáp án không rời máy giáo viên)
+      match /results/{a} {
+        allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow write: if classManager();
+      }
       // progress: tiến độ + nhật ký rời trang / chụp màn hình của từng học viên; số đếm chỉ được tăng, không được giảm
       match /progress/{pid} {
         allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);

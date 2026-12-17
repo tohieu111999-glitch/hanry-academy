@@ -198,6 +198,11 @@
         Object.assign(b, data, { updated: Date.now() }); put(d); return b.id;
       },
       async deleteBank(id) { const d = db(); d.bank = (d.bank || []).filter((b) => b.id !== id); put(d); },
+      async listResults(cid, qid) { return (db().results || []).filter((r) => r.classId === cid && r.quizId === qid); },
+      async saveResult(cid, aid, r) { const d = db(); d.results = (d.results || []).filter((x) => x.id !== aid); d.results.push(Object.assign({ id: aid, classId: cid }, r)); put(d); },
+      watchMyResults(cid, qid, cb) { const read = () => cb((db().results || []).filter((r) => r.classId === cid && r.quizId === qid && r.uid === me().uid)); read(); const h = setInterval(read, 2000); return () => clearInterval(h); },
+      watchAttempts(cid, qid, cb) { const read = () => cb((db().attempts || []).filter((a) => a.classId === cid && a.quizId === qid)); read(); const h = setInterval(read, 2000); return () => clearInterval(h); },
+      async setQuizReveal(cid, qid, on) { const d = db(); const q = (d.quizzes || []).find((x) => x.id === qid); if (q) q.reveal = !!on; put(d); },
       async getProgress(cid, qid) { return ((db().progress || {})[cid + '/' + qid + '_' + me().uid]) || null; },
       async saveProgress(cid, qid, doc) { const d = db(); d.progress = d.progress || {}; d.progress[cid + '/' + qid + '_' + me().uid] = JSON.parse(JSON.stringify(doc)); put(d); },
       watchProgress(cid, qid, cb) {
@@ -364,7 +369,8 @@
         const c = fs.collection('classes').doc(cid);
         const at = await c.collection('attempts').where('quizId', '==', qid).get().catch(() => ({ docs: [] }));
         const pr = await c.collection('progress').where('quizId', '==', qid).get().catch(() => ({ docs: [] }));
-        const b = fs.batch(); at.docs.forEach((d) => b.delete(d.ref)); pr.docs.forEach((d) => b.delete(d.ref)); b.delete(c.collection('quizKeys').doc(qid)); b.delete(c.collection('quizzes').doc(qid)); await b.commit();
+        const rs = await c.collection('results').where('quizId', '==', qid).get().catch(() => ({ docs: [] }));
+        const b = fs.batch(); at.docs.forEach((d) => b.delete(d.ref)); pr.docs.forEach((d) => b.delete(d.ref)); rs.docs.forEach((d) => b.delete(d.ref)); b.delete(c.collection('quizKeys').doc(qid)); b.delete(c.collection('quizzes').doc(qid)); await b.commit();
       },
       async getQuizKey(cid, qid) { const s = await fs.collection('classes').doc(cid).collection('quizKeys').doc(qid).get(); return s.exists ? s.data() : null; },
       async submitAttempt(cid, qid, { name, answers, first }) {
@@ -387,6 +393,15 @@
         await ref.set(d, { merge: true }); return ref.id;
       },
       async deleteBank(id) { await fs.collection('quizBank').doc(id).delete(); },
+      async listResults(cid, qid) { return all(await fs.collection('classes').doc(cid).collection('results').where('quizId', '==', qid).get()); },
+      async saveResult(cid, aid, r) { await fs.collection('classes').doc(cid).collection('results').doc(aid).set(r); },
+      watchMyResults(cid, qid, cb) {
+        return fs.collection('classes').doc(cid).collection('results').where('uid', '==', me().uid).onSnapshot((s) => cb(all(s).filter((r) => r.quizId === qid)), (e) => console.warn(e));
+      },
+      watchAttempts(cid, qid, cb) {
+        return fs.collection('classes').doc(cid).collection('attempts').where('quizId', '==', qid).onSnapshot((s) => cb(all(s)), (e) => console.warn(e));
+      },
+      async setQuizReveal(cid, qid, on) { await fs.collection('classes').doc(cid).collection('quizzes').doc(qid).update({ reveal: !!on, updated: Date.now() }); },
       async getProgress(cid, qid) { const s = await fs.collection('classes').doc(cid).collection('progress').doc(qid + '_' + me().uid).get(); return s.exists ? s.data() : null; },
       async saveProgress(cid, qid, doc) {
         const keep = ['quizId', 'uid', 'name', 'answered', 'total', 'status', 'started', 'updated', 'leaves', 'awayMs', 'shots', 'copies', 'away', 'events'];
@@ -397,7 +412,7 @@
         return fs.collection('classes').doc(cid).collection('progress').where('quizId', '==', qid).onSnapshot((s) => cb(all(s)), (e) => console.warn(e));
       },
       async quizAttempts(cid, qid) { return all(await fs.collection('classes').doc(cid).collection('attempts').where('quizId', '==', qid).get()); },
-      async deleteAttempt(cid, aid) { await fs.collection('classes').doc(cid).collection('attempts').doc(aid).delete(); },
+      async deleteAttempt(cid, aid) { const c = fs.collection('classes').doc(cid); await c.collection('attempts').doc(aid).delete(); await c.collection('results').doc(aid).delete().catch(() => {}); },
       async hasBookAccess() {
         const u = me(); if (!u) return false; if (HA.isAdmin(u)) return true;
         const s = await fs.collection('bookAccess').doc(u.email).get().catch(() => null); return !!(s && s.exists);

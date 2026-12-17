@@ -33,7 +33,7 @@
       '<button class="seg-btn" id="scriptBtn" title="' + t('script') + '">' + (S.settings.script === 't' ? '繁' : '简') + '</button>' +
       '<button class="seg-btn" id="phonBtn" title="' + t('phonetic') + '">' + (S.settings.phon === 'zhuyin' ? 'ㄅ' : 'pīn') + '</button>' +
       '<button class="icon-btn" id="settingsBtn" title="' + t('settings') + '">⚙️</button>' +
-      (u ? '<a class="avatar" href="#/profile" title="' + esc(u.email) + '">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc((u.name || u.email)[0].toUpperCase())) + '</a>'
+      (u ? '<a class="avatar" href="#/profile" title="' + esc(HA.loginName(u.email)) + '">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc((u.name || u.email)[0].toUpperCase())) + '</a>'
         : '<button class="btn sm blue" id="loginBtn">' + t('login') + '</button>') +
       '</div>';
     $('#bottom').innerHTML = [['#/', '🏠', 'navHome'], ['#/learn', '🧭', 'navLearn'], ['#/compose', '✍️', 'compose'], ['#/notebook', '⭐', 'navNotebook']]
@@ -111,32 +111,56 @@
     });
   };
 
-  HA.openLogin = function () {
+  HA.openLogin = function (tab) {
     const local = HA.api.mode === 'local';
+    let mode = tab === 'signup' ? 'signup' : 'login';
     const m = HA.ui.modal(
-      '<div class="center"><div class="logo big"><span class="logo-mark">H</span></div><h3>' + t('login') + ' Hanry Academy</h3></div>' +
-      (local
-        ? '<p class="note">' + t('localModeNote') + '</p>' +
-          '<label class="fl">' + t('email') + '<input class="input" id="l-email" type="email" placeholder="ban@gmail.com" autocomplete="email"></label>' +
-          '<label class="fl">' + t('displayName') + '<input class="input" id="l-name" maxlength="40"></label>' +
-          '<label class="fl">' + t('password') + '<input class="input" id="l-pw" type="password" autocomplete="current-password"></label>'
-        : '') +
-      '<label class="fl row small"><input type="checkbox" id="l-agree"> <span>' + t('agreeTerms') + ' (<a href="#/legal/terms" onclick="HA.ui.closeModal()">' + t('navTerms') + '</a>, <a href="#/legal/privacy" onclick="HA.ui.closeModal()">' + t('navPrivacy') + '</a>, <a href="#/legal/community" onclick="HA.ui.closeModal()">' + t('navCommunityRules') + '</a>)</span></label>' +
+      '<div class="center"><div class="logo big"><span class="logo-mark">H</span></div><h3>Hanry Academy</h3></div>' +
+      (local ? '<p class="note">' + t('localModeNote') + '</p>' : '') +
+      (local ? '' : '<button class="btn white full" id="l-google">G ' + t('loginGoogle') + '</button><div class="or-line"><span>' + t('orWord') + '</span></div>') +
+      '<div class="seg-tabs"><button class="seg-btn" data-tab="login">' + t('tabLogin') + '</button><button class="seg-btn" data-tab="signup">' + t('tabSignup') + '</button></div>' +
+      '<label class="fl">' + t('loginId') + '<input class="input" id="l-id" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="S411234"><small class="muted">' + t('loginIdHint') + '</small></label>' +
+      '<label class="fl l-su">' + t('fullName') + '<input class="input" id="l-name" maxlength="40" autocomplete="name"></label>' +
+      '<label class="fl">' + t('password') + '<input class="input" id="l-pw" type="password" autocomplete="current-password"></label>' +
+      '<label class="fl l-su">' + t('password2') + '<input class="input" id="l-pw2" type="password" autocomplete="new-password"></label>' +
+      '<label class="fl row small"><input type="checkbox" id="l-agree"> <span>' + t('agreeTerms') + ' (<a href="#/legal/terms" onclick="HA.ui.closeModal()">' + t('navTerms') + '</a>, <a href="#/legal/privacy" onclick="HA.ui.closeModal()">' + t('navPrivacy') + '</a>)</span></label>' +
       '<p class="tiny muted">' + t('ageNote') + '</p>' +
-      '<button class="btn ' + (local ? 'green' : 'white') + ' full" id="l-go">' + (local ? t('login') : 'G ' + t('loginGoogle')) + '</button>'
+      '<button class="btn green full" id="l-go"></button>' +
+      '<p class="center small"><a href="javascript:void 0" id="l-forgot">' + t('forgotPw') + '</a></p>'
     , { cls: 'small' });
-    $('#l-go', m).onclick = async () => {
-      if (!$('#l-agree', m).checked) return HA.ui.toast(t('mustAgree'), 'bad');
+    const setMode = (md) => {
+      mode = md;
+      $$('[data-tab]', m).forEach((b) => b.classList.toggle('on', b.dataset.tab === md));
+      $$('.l-su', m).forEach((x) => { x.style.display = md === 'signup' ? '' : 'none'; });
+      $('#l-go', m).textContent = md === 'signup' ? t('tabSignup') : t('tabLogin');
+      $('#l-pw', m).autocomplete = md === 'signup' ? 'new-password' : 'current-password';
+      $('#l-forgot', m).style.display = md === 'signup' ? 'none' : '';
+    };
+    setMode(mode);
+    $$('[data-tab]', m).forEach((b) => { b.onclick = () => setMode(b.dataset.tab); });
+    const agreed = () => { if ($('#l-agree', m).checked) return true; HA.ui.toast(t('mustAgree'), 'bad'); return false; };
+    const done = () => { HA.LS.set('ha_consent', { terms: HA.config.legalUpdated, at: Date.now() }); HA.ui.closeModal(); };
+    if ($('#l-google', m)) $('#l-google', m).onclick = async () => { if (!agreed()) return; try { await HA.api.signIn(); done(); } catch (err) { HA.ui.toast(err.message || String(err), 'bad'); } };
+    $('#l-forgot', m).onclick = async () => {
+      const id = $('#l-id', m).value.trim(); if (!id) { $('#l-id', m).focus(); return HA.ui.toast(t('loginId'), 'bad'); }
+      try { await HA.api.resetPassword(id); HA.ui.toast(t('resetSent'), 'good'); } catch (err) { HA.ui.toast(err.message, 'bad'); }
+    };
+    $('#l-go', m).onclick = async (e) => {
+      if (!agreed()) return;
+      const id = $('#l-id', m).value.trim(), pw = $('#l-pw', m).value;
+      const okId = id.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id) : /^[a-zA-Z0-9._-]{3,30}$/.test(id);
+      if (!okId) { $('#l-id', m).focus(); return HA.ui.toast(t('badLoginId'), 'bad'); }
+      if (pw.length < 6) return HA.ui.toast(t('errWeakPw'), 'bad');
+      e.target.disabled = true;
       try {
-        if (local) {
-          const email = $('#l-email', m).value.trim(), pw = $('#l-pw', m).value;
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return HA.ui.toast(t('invalidEmail'), 'bad');
-          if (pw.length < 6) return HA.ui.toast(t('password') + ' ≥ 6', 'bad');
-          await HA.api.signIn({ email, name: $('#l-name', m).value.trim(), password: pw });
-        } else await HA.api.signIn();
-        HA.LS.set('ha_consent', { terms: HA.config.legalUpdated, at: Date.now() });
-        HA.ui.closeModal();
-      } catch (err) { HA.ui.toast(err.message || String(err), 'bad'); }
+        if (mode === 'signup') {
+          const name = $('#l-name', m).value.trim();
+          if (!name) { e.target.disabled = false; $('#l-name', m).focus(); return HA.ui.toast(t('fullName'), 'bad'); }
+          if (pw !== $('#l-pw2', m).value) { e.target.disabled = false; return HA.ui.toast(t('pwMismatch'), 'bad'); }
+          await HA.api.signUp(id, pw, name);
+        } else await HA.api.signInPassword(id, pw);
+        done();
+      } catch (err) { e.target.disabled = false; HA.ui.toast(err.message || String(err), 'bad'); }
     };
   };
   HA.requireLogin = function () { if (S.user) return true; HA.ui.toast(t('needLogin')); HA.openLogin(); return false; };
@@ -183,7 +207,7 @@
     const role = HA.roleOf(u);
     view().innerHTML =
       '<div class="card profile"><div class="avatar xl">' + (u && u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc(u ? (u.name || u.email)[0].toUpperCase() : '🙂')) + '</div>' +
-      '<div><h2>' + esc(u ? u.name || u.email : t('guest')) + '</h2>' + (u ? '<p class="muted">' + esc(u.email) + '</p><span class="badge ' + role + '">' + t(role === 'admin' ? 'admin' : role === 'teacher' ? 'teacher' : 'student') + '</span>' : '<button class="btn blue" onclick="HA.openLogin()">' + t('login') + '</button>') + '</div></div>' +
+      '<div><h2>' + esc(u ? u.name || HA.loginName(u.email) : t('guest')) + '</h2>' + (u ? '<p class="muted">' + esc(HA.loginName(u.email)) + '</p><span class="badge ' + role + '">' + t(role === 'admin' ? 'admin' : role === 'teacher' ? 'teacher' : 'student') + '</span>' : '<button class="btn blue" onclick="HA.openLogin()">' + t('login') + '</button>') + '</div></div>' +
       '<div class="grid3"><div class="card stat-mini"><b>⭐ ' + d.notebook.length + '</b><span>' + t('statWords') + '</span></div><div class="card stat-mini"><b>📖 ' + Object.keys(d.lessons).length + '</b><span>' + t('postsRead') + '</span></div><div class="card stat-mini"><b>🧭 ' + Object.keys(d.course || {}).length + '</b><span>' + t('unitsDone') + '</span></div></div>' +
       '<div class="card"><h3>⚙️ ' + t('settings') + '</h3><div class="row wrap"><button class="btn ghost" onclick="HA.openSettings()">' + t('settings') + '</button>' +
       (u ? '<a class="btn ghost" href="#/compose?mine=1">📁 ' + t('myLessons') + '</a>' : '') +

@@ -99,7 +99,7 @@
   const OPT_LINE = /^(?:\(([A-H])\)|([A-H])\s*[.．、:：)）]|([A-H])\s)\s*(.+)$/;
   const ANS_RE = /^(?:答案|正確答案|正确答案|Đáp án|Answers?|Ans|Key)\s*[:：]?\s*(.+)$/i;
   const EXP_RE = /^(?:解析|解釋|解释|說明|Giải thích|Explanation|Exp)\s*[:：]\s*(.+)$/i;
-  const IMG_RE = /^(?:img|image|ảnh|hình|圖片|图片|圖)\s*[:：]\s*(https?:\/\/\S+)$/i;
+  const IMG_RE = /^(?:img|image|ảnh|hình|圖片|图片|圖)\s*[:：]\s*(https?:\/\/\S+|[\w./-]+\.(?:png|jpe?g|gif|webp|svg))$/i;
   const SKIP_RE = /^原題號/;
 
   function parse(text) {

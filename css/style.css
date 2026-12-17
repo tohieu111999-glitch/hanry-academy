@@ -707,3 +707,4 @@ details.pack[open] > summary { margin-bottom: 8px; }
 .qz-clock { position: sticky; top: 64px; z-index: 20; margin: 0 0 10px; padding: 8px 14px; border-radius: 12px; background: var(--card); border: 2px solid var(--blue); font-weight: 900; text-align: center; box-shadow: var(--shadow); }
 .qz-clock.low { border-color: var(--red); color: var(--red-d); }
 details > summary.lbl { cursor: pointer; }
+.input.err { border-color: var(--red); background: rgba(255, 75, 75, .08); animation: shake .35s; }

@@ -39,10 +39,15 @@
     load();
     view().onclick = async (e) => {
       try {
-        if (e.target.id === 'joinBtn') { const c = $('#code').value.trim(); if (!c) return; const r = await HA.api.joinClass(c); HA.ui.toast(t('joined'), 'good'); location.hash = '#/class/' + r.id; }
-        if (e.target.id === 'mkClass') { const n = $('#cname').value.trim(); if (!n) return; const c = await HA.api.createClass(n); HA.ui.toast(t('classCode') + ': ' + c.code, 'good'); load(); $('#cname').value = ''; }
-        if (e.target.id === 'unlock') { const k = $('#tkey').value.trim(); if (!k) return; await HA.api.redeemKey(k); HA.ui.toast(t('teacherUnlocked'), 'good'); HA.refresh(); }
-      } catch (err) { HA.ui.toast(err.message, 'bad'); }
+        const need = (sel) => { const el = $(sel); el.classList.add('err'); el.focus(); HA.ui.toast(el.placeholder ? '⚠️ ' + el.placeholder : '⚠️', 'bad'); setTimeout(() => el.classList.remove('err'), 2500); };
+        if (e.target.id === 'joinBtn') { const c = $('#code').value.trim(); if (!c) return need('#code'); const r = await HA.api.joinClass(c); HA.ui.toast(t('joined'), 'good'); location.hash = '#/class/' + r.id; }
+        if (e.target.id === 'mkClass') {
+          const n = $('#cname').value.trim(); if (!n) return need('#cname');
+          e.target.disabled = true;
+          try { const c = await HA.api.createClass(n); HA.ui.toast('✅ ' + t('classCode') + ': ' + c.code, 'good'); $('#cname').value = ''; await load(); } finally { e.target.disabled = false; }
+        }
+        if (e.target.id === 'unlock') { const k = $('#tkey').value.trim(); if (!k) return need('#tkey'); await HA.api.redeemKey(k); HA.ui.toast(t('teacherUnlocked'), 'good'); HA.refresh(); }
+      } catch (err) { console.error(err); HA.ui.toast(/permission|insufficient/i.test(err.message) ? '⛔ ' + t('noPermission') + ' (' + err.message + ')' : err.message, 'bad'); }
     };
     void role;
   });

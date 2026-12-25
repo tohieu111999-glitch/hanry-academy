@@ -261,6 +261,7 @@
       S.user = u;
       if (HA.people) HA.people.reset();
       HA.loadUserData();
+      HA.nbSync.start();
       S.bookAccess = false;
       HA.renderShell();
       HA.dispatch(true);

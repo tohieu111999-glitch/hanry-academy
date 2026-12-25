@@ -66,26 +66,139 @@
     HA.saveData();
   };
 
-  /* ---------- Notebook with spaced repetition (Leitner boxes) ---------- */
+  /* ---------- Notebooks (several per account) with spaced repetition (Leitner boxes), synced to the cloud ---------- */
   const BOX_DAYS = [0, 1, 2, 4, 8, 16, 32];
+  const MAIN = 'main';
+  const nbKey = (x) => (x.bk || MAIN) + '\u0001' + x.w;
+  const D = () => {
+    const d = S.data;
+    if (!d.nbBooks) d.nbBooks = [{ id: MAIN, name: '', ts: 0 }];
+    if (!d.nbDel) d.nbDel = {};
+    d.notebook.forEach((x) => { if (!x.bk) x.bk = MAIN; if (!x.ts) x.ts = x.added || 1; });
+    return d;
+  };
+  const changed = () => { HA.saveData(); if (HA.nbSync) HA.nbSync.dirty(); document.dispatchEvent(new CustomEvent('ha:notebook')); };
+  const touch = (x) => { x.ts = Date.now(); };
   HA.nb = {
-    list: () => S.data.notebook,
-    has: (w) => S.data.notebook.some((x) => x.w === w),
-    add(item) {
-      if (!item || !item.w || HA.nb.has(item.w)) return false;
-      S.data.notebook.unshift({ w: item.w, lang: item.lang || 'zh', p: item.p || '', m: item.m || '', vi: item.vi || '', en: item.en || '', added: Date.now(), box: 0, due: today() });
-      HA.saveData(); return true;
+    MAIN,
+    books: () => D().nbBooks.filter((b) => !b.del),
+    bookName: (id) => { const b = D().nbBooks.find((x) => x.id === id); return !b || (id === MAIN && !b.name) ? HA.t('nbMain') : b.name; },
+    active() { const a = D().nbActive; return HA.nb.books().some((b) => b.id === a) ? a : MAIN; },
+    setActive(id) { D().nbActive = id; HA.saveData(); },
+    addBook(name) {
+      const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      D().nbBooks.push({ id, name: String(name).slice(0, 60), ts: Date.now() }); changed(); return id;
     },
-    remove(w) { S.data.notebook = S.data.notebook.filter((x) => x.w !== w); HA.saveData(); },
+    renameBook(id, name) { const b = D().nbBooks.find((x) => x.id === id); if (!b) return; b.name = String(name).slice(0, 60); touch(b); changed(); },
+    deleteBook(id) {
+      if (id === MAIN) return;
+      const d = D(), b = d.nbBooks.find((x) => x.id === id); if (!b) return;
+      b.del = true; touch(b);
+      d.notebook.filter((x) => x.bk === id).forEach((x) => { d.nbDel[nbKey(x)] = Date.now(); });
+      d.notebook = d.notebook.filter((x) => x.bk !== id);
+      if (d.nbActive === id) d.nbActive = MAIN;
+      changed();
+    },
+    list: (bk) => (bk ? D().notebook.filter((x) => x.bk === bk) : D().notebook),
+    has: (w, bk) => D().notebook.some((x) => x.w === w && (!bk || x.bk === bk)),
+    add(item, bk) {
+      bk = bk || HA.nb.active();
+      if (!item || !item.w || HA.nb.has(item.w, bk)) return false;
+      const now = Date.now(), d = D();
+      d.notebook.unshift({ w: item.w, lang: item.lang || 'zh', p: item.p || '', m: item.m || '', vi: item.vi || '', en: item.en || '', added: now, box: 0, due: today(), bk, ts: now });
+      delete d.nbDel[bk + '\u0001' + item.w];
+      changed(); return true;
+    },
+    remove(w, bk) {
+      const d = D();
+      d.notebook.filter((x) => x.w === w && (!bk || x.bk === bk)).forEach((x) => { d.nbDel[nbKey(x)] = Date.now(); });
+      d.notebook = d.notebook.filter((x) => !(x.w === w && (!bk || x.bk === bk)));
+      changed();
+    },
+    move(w, from, to) {
+      if (from === to) return;
+      const d = D(), it = d.notebook.find((x) => x.w === w && x.bk === from); if (!it) return;
+      d.nbDel[nbKey(it)] = Date.now();
+      if (HA.nb.has(w, to)) d.notebook = d.notebook.filter((x) => x !== it);
+      else { it.bk = to; touch(it); delete d.nbDel[nbKey(it)]; }
+      changed();
+    },
     toggle(item) { if (HA.nb.has(item.w)) { HA.nb.remove(item.w); return false; } HA.nb.add(item); return true; },
     grade(w, ok) {
-      const it = S.data.notebook.find((x) => x.w === w); if (!it) return;
-      it.box = ok ? Math.min(it.box + 1, BOX_DAYS.length - 1) : 0;
-      it.due = new Date(Date.now() + BOX_DAYS[it.box] * 864e5).toISOString().slice(0, 10);
-      HA.saveData();
+      const its = D().notebook.filter((x) => x.w === w); if (!its.length) return;
+      its.forEach((it) => {
+        it.box = ok ? Math.min((it.box || 0) + 1, BOX_DAYS.length - 1) : 0;
+        it.due = new Date(Date.now() + BOX_DAYS[it.box] * 864e5).toISOString().slice(0, 10);
+        touch(it);
+      });
+      changed();
     },
-    due: () => S.data.notebook.filter((x) => !x.due || x.due <= today())
+    due: (bk) => HA.nb.list(bk).filter((x) => !x.due || x.due <= today()),
+    /* merge two notebook states: newest change of every word / book wins; deletions are remembered for 120 days */
+    merge(a, b) {
+      const del = Object.assign({}, a.del || {});
+      Object.entries(b.del || {}).forEach(([k, v]) => { if (!(del[k] >= v)) del[k] = v; });
+      const items = new Map();
+      [].concat(a.items || [], b.items || []).forEach((x) => {
+        if (!x || !x.w) return; x.bk = x.bk || MAIN; x.ts = x.ts || x.added || 1;
+        const k = nbKey(x), o = items.get(k); if (!o || x.ts > o.ts) items.set(k, x);
+      });
+      const books = new Map();
+      [].concat(a.books || [], b.books || []).forEach((x) => { if (!x || !x.id) return; const o = books.get(x.id); if (!o || (x.ts || 0) > (o.ts || 0)) books.set(x.id, x); });
+      if (!books.has(MAIN)) books.set(MAIN, { id: MAIN, name: '', ts: 0 });
+      const deadBooks = new Set([...books.values()].filter((x) => x.del).map((x) => x.id));
+      const old = Date.now() - 120 * 864e5;
+      Object.keys(del).forEach((k) => { if (del[k] < old) delete del[k]; });
+      const out = [...items.values()].filter((x) => !(del[nbKey(x)] >= x.ts) && !deadBooks.has(x.bk)).sort((x, y) => (y.added || 0) - (x.added || 0));
+      return { items: out, del, books: [...books.values()] };
+    },
+    snapshot: () => { const d = D(); return { items: d.notebook, del: d.nbDel, books: d.nbBooks }; },
+    apply(m) { const d = D(); d.notebook = m.items; d.nbDel = m.del; d.nbBooks = m.books; HA.saveData(); }
   };
+
+  /* Cloud sync of the notebooks: one document per account, merged on every change from any device */
+  HA.nbSync = (function () {
+    let unsub = null, timer = null, lastSig = '', ready = false, uidNow = null;
+    const clean = (x) => { const o = {}; Object.keys(x).forEach((k) => { if (x[k] !== '' && x[k] != null) o[k] = x[k]; }); return o; };
+    const sig = (m) => JSON.stringify([m.items.map((x) => [x.bk, x.w, x.ts]), Object.keys(m.del).length, m.books.map((b) => [b.id, b.ts])]);
+    const on = () => !!(S.user && HA.api && HA.api.watchNotebook);
+    async function push() {
+      timer = null;
+      if (!on() || !ready || S.user.uid !== uidNow) return;
+      const m = HA.nb.snapshot(); const s = sig(m);
+      if (s === lastSig) return;
+      try {
+        await HA.api.saveNotebook({ items: m.items.map(clean), del: m.del, books: m.books.map(clean), updated: Date.now() });
+        lastSig = s; HA.nbSync.state = 'ok';
+      } catch (e) { console.warn(e); HA.nbSync.state = 'err'; }
+      document.dispatchEvent(new CustomEvent('ha:nbsync'));
+    }
+    return {
+      state: 'off',
+      start() {
+        HA.nbSync.stop();
+        if (!on()) return;
+        uidNow = S.user.uid; HA.nbSync.state = 'sync';
+        unsub = HA.api.watchNotebook((remote) => {
+          if (!S.user || S.user.uid !== uidNow) return;
+          const local = HA.nb.snapshot();
+          const before = sig(local);
+          const m = HA.nb.merge(local, remote || {});
+          const after = sig(m);
+          if (after !== before) { HA.nb.apply(m); document.dispatchEvent(new CustomEvent('ha:notebook', { detail: { remote: true } })); }
+          lastSig = remote ? sig(HA.nb.merge({}, remote)) : '';
+          ready = true; HA.nbSync.state = 'ok';
+          if (after !== lastSig) HA.nbSync.dirty(true);
+          document.dispatchEvent(new CustomEvent('ha:nbsync'));
+        }, (e) => { console.warn(e); HA.nbSync.state = 'err'; document.dispatchEvent(new CustomEvent('ha:nbsync')); });
+      },
+      stop() { if (unsub) unsub(); unsub = null; ready = false; lastSig = ''; if (timer) clearTimeout(timer); timer = null; HA.nbSync.state = 'off'; },
+      dirty(now) { if (!on() || !ready) return; if (timer) clearTimeout(timer); timer = setTimeout(push, now ? 50 : 1500); },
+      flush() { if (timer) { clearTimeout(timer); push(); } }
+    };
+  })();
+  window.addEventListener('pagehide', () => HA.nbSync.flush());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) HA.nbSync.flush(); });
 
   /* ---------- Roles ---------- */
   HA.isAdmin = (u) => !!(u && u.email && HA.config.adminEmails.map((e) => e.toLowerCase()).includes(u.email.toLowerCase()) && u.verified !== false);
@@ -342,7 +455,7 @@
         const mine = await fs.collection('lessons').where('ownerUid', '==', u.uid).get();
         const fol = await fs.collection('follows').where('from', '==', u.uid).get().catch(() => ({ docs: [] }));
         const b = fs.batch(); mine.docs.forEach((d) => b.delete(d.ref)); fol.docs.forEach((d) => b.delete(d.ref));
-        b.delete(fs.collection('profiles').doc(u.uid)); b.delete(fs.collection('users').doc(u.uid)); await b.commit();
+        HA.nbSync.stop(); b.delete(fs.collection('notebooks').doc(u.uid)); b.delete(fs.collection('profiles').doc(u.uid)); b.delete(fs.collection('users').doc(u.uid)); await b.commit();
         LS.del('ha_data_' + u.email);
         await auth.currentUser.delete().catch(async () => { await A.signOut(); throw new Error('Please sign in again, then retry.'); });
       },
@@ -537,6 +650,8 @@
       async listFollowing(id) { return (await fs.collection('follows').where('from', '==', id).limit(500).get()).docs.map((d) => d.data().to); },
       async listFollowers(id) { return (await fs.collection('follows').where('to', '==', id).limit(500).get()).docs.map((d) => d.data().from); },
       async listByOwner(id) { return all(await fs.collection('lessons').where('ownerUid', '==', id).where('visibility', '==', 'public').limit(100).get()).sort((a, b) => (b.created || 0) - (a.created || 0)); },
+      watchNotebook(cb, onErr) { return fs.collection('notebooks').doc(me().uid).onSnapshot((d) => cb(d.exists ? d.data() : null), onErr); },
+      async saveNotebook(data) { await fs.collection('notebooks').doc(me().uid).set(data); },
       async getExamLocks() { const s = await fs.collection('settings').doc('examLocks').get().catch(() => null); return (s && s.exists && s.data().locked) || []; },
       async setExamLock(pack, locked) { await fs.collection('settings').doc('examLocks').set({ locked: locked ? FV.arrayUnion(pack) : FV.arrayRemove(pack), updated: Date.now() }, { merge: true }); }
     };

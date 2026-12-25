@@ -18,6 +18,15 @@ service cloud.firestore {
     function str(v, max) { return v is string && v.size() <= max; }
     function optStr(d, k, max) { return !(k in d) || d[k] == null || str(d[k], max); }
 
+    // ---------- Sổ tay (đồng bộ giữa các thiết bị của cùng một tài khoản) ----------
+    match /notebooks/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['items', 'del', 'books', 'updated'])
+        && request.resource.data.items is list && request.resource.data.books is list && request.resource.data.books.size() <= 100
+        && request.resource.data.del is map;
+    }
+
     // ---------- Users ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());

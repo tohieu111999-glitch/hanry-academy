@@ -24,14 +24,17 @@
       const P = HA.lessonById[q.post] || (HA.feed.allPosts || []).find((x) => x.id === q.post);
       return P ? (P.vocab || []).slice() : [];
     }
-    return HA.nb.list().filter((x) => !x.lang || x.lang === 'zh').map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en }));
+    if (q.rv) { const r = HA.review.get(); return r ? r.ws.map((w) => HA.nb.list().find((x) => x.w === w) || { w }) : []; }
+    return HA.nb.list(q.bk || null).filter((x) => !x.lang || x.lang === 'zh').map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en }));
   }
   function srcLabel(q) {
     if (q.post) { const P = HA.lessonById[q.post]; return P ? HA.tr(P.title) || P.title.zh : t('tabVocab'); }
+    if (q.rv) { const r = HA.review.get(); return r && r.bk && r.bk !== 'all' ? HA.nb.bookName(r.bk) : t('fromNotebook'); }
+    if (q.bk) return HA.nb.bookName(q.bk);
     return t('fromNotebook');
   }
   const qs = (q) => Object.entries(q).filter(([, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
-  function bestKey(g, q) { return g + ':' + (q.post || 'nb'); }
+  function bestKey(g, q) { return g + ':' + (q.post || (q.bk && q.bk !== 'main' ? 'nb:' + q.bk : 'nb')); }
   function saveBest(g, q, score, lowerBetter) {
     const k = bestKey(g, q); const b = HA.state.data.games[k];
     if (b == null || (lowerBetter ? score < b : score > b)) { HA.state.data.games[k] = score; HA.saveData(); return true; }
@@ -86,7 +89,8 @@
 
   /* ---------- 1. Flashcards (SRS) ---------- */
   function flash(box, pool, q) {
-    let cards = !q.post ? HA.nb.due().map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en })) : shuffle(pool).slice(0, 20);
+    if (q.rv) return reviewRun(box, q);
+    let cards = !q.post ? HA.nb.due(q.bk || null).map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en })) : shuffle(pool).slice(0, 20);
     if (!cards.length) cards = shuffle(pool).slice(0, 20);
     if (!cards.length) { box.innerHTML = '<div class="empty card">' + t('notebookEmpty') + '</div>'; return; }
     cards = shuffle(cards);
@@ -101,6 +105,34 @@
       $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
       $('#sp', box).onclick = () => HA.zh.speak(c.w);
       const grade = (ok) => { if (ok) known++; if (HA.nb.has(c.w)) HA.nb.grade(c.w, ok); if (!ok && !!q.post) cards.push(c); i++; show(); };
+      $('#yes', box).onclick = () => grade(true);
+      $('#no', box).onclick = () => grade(false);
+    }
+    show();
+  }
+
+  /* ---------- 1b. Notebook review with a chosen number of words (progress saved, can be resumed) ---------- */
+  function reviewRun(box, q) {
+    const r = HA.review.get();
+    if (!r) { location.hash = '#/notebook'; return; }
+    const total = r.ws.length;
+    function show() {
+      if (r.i >= total) {
+        HA.review.clear(); HA.addXP(Math.max(2, Math.min(200, r.known)));
+        box.innerHTML = '<div class="card center game-end"><div class="emoji-big">🏁</div><h2>' + t('gameOver') + '</h2><p class="big">✅ ' + r.known + ' / ' + total + '</p>' +
+          '<div class="row center wrap"><a class="btn green lg" href="#/notebook">' + t('navNotebook') + '</a></div></div>';
+        return;
+      }
+      const w = r.ws[r.i];
+      const c = HA.nb.list().find((x) => x.w === w) || { w };
+      const pct = Math.round((r.i / total) * 100);
+      box.innerHTML = '<div class="flash-wrap"><div class="muted center">' + (r.i + 1) + ' / ' + total + ' · ✅ ' + r.known + '</div><div class="rv-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="flashcard" id="fc"><div class="fc-front"><span class="zh huge">' + esc(disp(c.w)) + '</span><small class="muted">' + t('flip') + ' ↻</small></div>' +
+        '<div class="fc-back"><span class="zh lg">' + esc(disp(c.w)) + '</span><div class="py">' + esc(HA.zh.phon(c.p || HA.zh.pinyinOf(c.w))) + '</div><div>' + esc(mean(c) || HA.ui.meaningOf(HA.ui.noteItem(c.w))) + '</div></div></div>' +
+        '<div class="row center"><button class="btn red lg" id="no">✘ ' + t('dontKnow') + '</button><button class="btn blue" id="sp">🔊</button><button class="btn green lg" id="yes">✔ ' + t('know') + '</button></div></div>';
+      $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
+      $('#sp', box).onclick = () => HA.zh.speak(c.w);
+      const grade = (ok) => { if (ok) r.known++; if (HA.nb.has(c.w)) HA.nb.grade(c.w, ok); r.i++; HA.review.set(r); show(); };
       $('#yes', box).onclick = () => grade(true);
       $('#no', box).onclick = () => grade(false);
     }

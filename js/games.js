@@ -105,8 +105,9 @@
       $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
       $('#sp', box).onclick = () => HA.zh.speak(c.w);
       const grade = (ok) => { if (ok) known++; if (HA.nb.has(c.w)) HA.nb.grade(c.w, ok); if (!ok && !!q.post) cards.push(c); i++; show(); };
-      $('#yes', box).onclick = () => grade(true);
-      $('#no', box).onclick = () => grade(false);
+      const go = (ok) => { const fc = $('#fc', box); if (!fc || fc.classList.contains('out-l') || fc.classList.contains('out-r')) return; fc.classList.add(ok ? 'out-r' : 'out-l'); setTimeout(() => grade(ok), 230); };
+      $('#yes', box).onclick = () => go(true);
+      $('#no', box).onclick = () => go(false);
     }
     show();
   }
@@ -133,8 +134,9 @@
       $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
       $('#sp', box).onclick = () => HA.zh.speak(c.w);
       const grade = (ok) => { if (ok) r.known++; if (HA.nb.has(c.w)) HA.nb.grade(c.w, ok); r.i++; HA.review.set(r); show(); };
-      $('#yes', box).onclick = () => grade(true);
-      $('#no', box).onclick = () => grade(false);
+      const go = (ok) => { const fc = $('#fc', box); if (!fc || fc.classList.contains('out-l') || fc.classList.contains('out-r')) return; fc.classList.add(ok ? 'out-r' : 'out-l'); setTimeout(() => grade(ok), 230); };
+      $('#yes', box).onclick = () => go(true);
+      $('#no', box).onclick = () => go(false);
     }
     show();
   }

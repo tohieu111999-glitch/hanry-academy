@@ -950,7 +950,7 @@ h1 { font-size: 1.55rem; font-weight: 600; } h2 { font-size: 1.2rem; font-weight
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
 /* sliding nav indicator */
-#side nav, #bottom { position: relative; }
+#side nav { position: relative; }
 .nav-pill { position: absolute; left: 0; top: 0; border-radius: 10px; background: var(--pri-bg); pointer-events: none; z-index: 0; transition: transform .42s var(--spring), width .3s var(--ease), height .3s var(--ease), opacity .2s; }
 #side nav a, #bottom a { position: relative; z-index: 1; }
 .motion #side nav a.on { background: transparent; }

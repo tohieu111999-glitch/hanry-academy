@@ -207,6 +207,26 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // ---------- Ôn tập cuối kỳ: PDF lưu trong Firestore, admin mở khoá theo tài khoản (uid hoặc email) ----------
+    function idAcct() { return signedIn() && email().matches('.*@id[.]hanry-academy[.]firebaseapp[.]com'); }
+    function finalOk(id) {
+      return signedIn() && (exists(/databases/$(database)/documents/finalAccess/$(id + '__' + request.auth.uid))
+        || ((verified() || idAcct()) && exists(/databases/$(database)/documents/finalAccess/$(id + '__' + email()))));
+    }
+    match /finals/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+      match /parts/{n} {
+        allow read: if isAdmin() || finalOk(id);
+        allow write: if isAdmin();
+      }
+    }
+    match /finalAccess/{k} {
+      allow get: if isAdmin() || (signedIn() && (resource.data.get('uid', '') == request.auth.uid
+        || ((verified() || idAcct()) && resource.data.get('email', '') == email())));
+      allow list, write: if isAdmin();
+    }
+
     // ---------- Licensed books (chỉ Gmail được cấp quyền) ----------
     function hasBookAccess() { return verified() && exists(/databases/$(database)/documents/bookAccess/$(email())); }
     // visibility: 'admin' (chỉ admin) | 'access' (Gmail được cấp quyền) | 'public' (ai đăng nhập cũng thấy, đọc khi đã mở khoá)

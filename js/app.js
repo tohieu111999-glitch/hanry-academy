@@ -28,12 +28,12 @@
     const route = (location.hash.split('?')[0].split('/').slice(0, 2).join('/')) || '#/';
     const isActive = (h) => (h === '#/' ? ['#/', '#', '', '#/post', '#/search'].includes(route) : route === h || (h === '#/notebook' && route === '#/game') || (h === '#/exams' && route === '#/exam') || (h === '#/vocab' && route === '#/vocab') || (h === '#/grammar' && route === '#/grammar') || (h === '#/books' && route === '#/books') || (h === '#/u/me' && route === '#/u'));
     $('#side').innerHTML =
-      '<a class="logo" href="#/">' + '<span class="logo-mark"><img src="img/logo.svg" alt=""></span>' + '<span class="logo-text">Hanry<b>Academy</b></span></a>' +
+      '<a class="logo" href="#/">' + '<span class="logo-full"><img class="lf-light" src="img/logo-full.svg" alt="Hanry Academy"><img class="lf-dark" src="img/logo-full-dark.svg" alt="Hanry Academy"></span>' + '</a>' +
       '<a class="btn green full compose-btn" href="#/compose">' + HA.icon('pen') + ' ' + t('compose') + '</a>' +
       '<nav>' + navItems().map(([h, i, k]) => '<a href="' + h + '" class="' + (isActive(h) ? 'on' : '') + '"><span class="ni">' + HA.icon(i) + '</span><span>' + t(k) + '</span></a>').join('') + '</nav>' +
       '<div class="side-foot"><a href="#/feedback">' + t('navFeedback') + '</a><a href="#/contact">' + t('navContact') + '</a><a href="#/legal/terms">' + t('navTerms') + '</a></div>';
     $('#top').innerHTML =
-      '<a class="logo m-only" href="#/">' + '<span class="logo-mark"><img src="img/logo.svg" alt=""></span>' + '<span class="logo-text">Hanry<b>Academy</b></span></a>' +
+      '<a class="logo m-only" href="#/">' + '<span class="logo-full"><img class="lf-light" src="img/logo-full.svg" alt="Hanry Academy"><img class="lf-dark" src="img/logo-full-dark.svg" alt="Hanry Academy"></span>' + '</a>' +
       '<div class="top-right">' +
       '<select id="langSel" class="sel" aria-label="' + t('uiLang') + '">' + HA.LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === S.settings.lang ? ' selected' : '') + '>' + l.flag + ' ' + l.name + '</option>').join('') + '</select>' +
       '<button class="seg-btn" id="scriptBtn" title="' + t('script') + '">' + (S.settings.script === 't' ? '繁' : '简') + '</button>' +
@@ -47,7 +47,7 @@
       '<a href="#" id="moreBtn"><span>' + HA.icon('menu') + '</span><small>' + t('more') + '</small></a>';
     $('#foot').innerHTML =
       '<div class="foot-grid">' +
-      '<div><div class="logo">' + '<span class="logo-mark"><img src="img/logo.svg" alt=""></span>' + '<span class="logo-text">Hanry<b>Academy</b></span></div><p class="muted">' + t('tagline') + '</p>' +
+      '<div><div class="logo">' + '<span class="logo-full"><img class="lf-light" src="img/logo-full.svg" alt="Hanry Academy"><img class="lf-dark" src="img/logo-full-dark.svg" alt="Hanry Academy"></span>' + '</div><p class="muted">' + t('tagline') + '</p>' +
       '<p>✉️ <a href="mailto:' + HA.config.contact.email + '">' + HA.config.contact.email + '</a><br>' + HA.config.contact.phones.map((p) => '📞 <a href="tel:' + p.tel + '">' + p.value + '</a>').join('<br>') + '</p></div>' +
       '<div><h4>Hanry Academy</h4><a href="#/">' + t('navHome') + '</a><a href="#/learn">' + t('navLearn') + '</a><a href="#/exams">' + t('navExams') + '</a><a href="#/vocab">' + t('navVocab') + '</a><a href="#/grammar">' + t('navGrammar') + '</a><a href="#/notebook">' + t('navNotebook') + '</a><a href="#/classes">' + t('navClasses') + '</a></div>' +
       '<div><h4>' + t('legal') + '</h4><a href="#/legal/terms">' + t('navTerms') + '</a><a href="#/legal/privacy">' + t('navPrivacy') + '</a><a href="#/legal/rights">' + t('navRights') + '</a><a href="#/legal/copyright">' + t('navCopyright') + '</a><a href="#/legal/community">' + t('navCommunityRules') + '</a><a href="#/legal/cookies">' + t('navCookies') + '</a></div>' +

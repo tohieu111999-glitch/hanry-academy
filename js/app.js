@@ -16,6 +16,7 @@
     const u = S.user;
     const items = [['#/', 'home', 'navHome'], ['#/learn', 'learn', 'navLearn'], ['#/exams', 'exam', 'navExams'], ['#/vocab', 'vocab', 'navVocab'], ['#/grammar', 'grammar', 'navGrammar'], ['#/notebook', 'notebook', 'navNotebook'], ['#/classes', 'school', 'navClasses']];
     if (u) items.push(['#/u/me', 'users', 'friendsW']);
+    if (u) items.push(['#/finals', 'doc', 'navFinals']);
     if (u) items.push(['#/books', 'book', 'navBooks']);
     if (HA.isAdmin(u)) items.push(['#/admin', 'shield', 'navAdmin']);
     return items;

@@ -67,7 +67,7 @@
     rain: 'M7 15a4 4 0 0 1-.5-8A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9zM8 18l-1 3M12 18l-1 3M16 18l-1 3',
     back: 'M15 5l-7 7 7 7'
   };
-  HA.icon = (name, cls) => P[name] ? '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[name] + '"/></svg>' : '';
+  HA.icon = (name, cls) => P[name] ? '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[name] + '"/></svg>' : '';
 
   /* Interface emoji → icon. Emoji that have no icon are dropped when they only decorate a label. */
   const MAP = {

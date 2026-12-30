@@ -859,3 +859,33 @@ a { color: var(--accent-d); }
 .ic { stroke-width: 1.4; }
 #side .ni, #bottom a span, .more-grid a span { color: var(--muted); }
 #side nav a.on .ni, #bottom a.on span { color: var(--accent); }
+
+/* Soft app look: light grey page, white rounded cards without borders, pill tabs */
+:root { --bg: #f3f4f7; --bg2: #ffffff; --card: #ffffff; --soft: #f3f4f7; --line: #ebecf0; --radius: 18px; }
+:root[data-theme="dark"] { --bg: #0f0f11; --bg2: #18181b; --card: #1c1c20; --soft: #232328; --line: #2a2a30; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f0f11; --bg2: #18181b; --card: #1c1c20; --soft: #232328; --line: #2a2a30; } }
+.card, .game-card, .contact-card, .level-card, .next-card, .unit-item, .nb-item, .side-card, .feature, .lcard, .class-card, .dr, .sym-card, .wbw-item, .vw, .qz-q, .unit-head, .lesson-head, .dict-head, .stat-mini { border-color: transparent !important; border-radius: 18px; }
+.card .card { background: var(--soft); }
+#top { background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom-color: transparent; }
+#side { background: var(--bg2); border-right-color: var(--line); }
+#foot { background: var(--bg2); }
+h1 { font-size: 1.55rem; font-weight: 600; } h2 { font-size: 1.2rem; font-weight: 600; }
+.page-head h1 .ic-w .ic, h1 .ic-w .ic { display: none; }
+/* pills */
+.btn { border-radius: 999px; }
+.input, .searchbar, .search-box .input { border-radius: 14px; border-color: transparent; background: var(--card); }
+.input:focus { border-color: var(--pri-line); }
+.modal .input, .card .input { background: var(--soft); }
+.tabs { background: transparent; gap: 4px; }
+.tabs a, .chip.big, .chip-btn, .level-tabs a, .seg button, .seg-tabs .seg-btn { border-color: transparent !important; background: transparent; color: var(--muted); border-radius: 999px; font-weight: 500; }
+.tabs a.on, .chip.big.on, .chip-btn.on, .level-tabs a.on, .seg button.on, .seg-tabs .seg-btn.on, .syl-i.on, .syl-b.on, .syl-t.on { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; }
+.chip-btn.add { border: 1px dashed var(--line2) !important; }
+.tabs a:hover, .chip.big:hover, .chip-btn:hover { color: var(--text); }
+.chip.soon { opacity: .5; }
+.stat-mini b { font-size: 1.6rem; font-weight: 600; }
+.stat-mini span { font-weight: 500; }
+.sel, .seg-btn, #top .icon-btn { background: var(--card); border-color: transparent; border-radius: 999px; }
+.avatar { border-color: transparent; background: var(--card); }
+.toast, .toast.good { border-color: transparent; }
+.grid3:has(> .stat-mini) { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-mini { padding: 12px 6px; } .stat-mini span { font-size: .8rem; }

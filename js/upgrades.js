@@ -50,7 +50,7 @@
     const week = labels.map((l, i) => { const dd = ymd(new Date(+mon + i * 864e5)); const on = (d.days || {})[dd] > 0; return '<span class="td-d ' + (on ? 'on ' : '') + (i === dow ? 'now' : '') + '"><i>' + (on ? HA.icon('check') : '') + '</i><small>' + l + '</small></span>'; }).join('');
     const due = new Set(HA.nb.due().filter((x) => !x.lang || x.lang === 'zh').map((x) => x.w)).size;
     return '<section class="today card">' +
-      '<div class="td-head"><div><small class="muted">' + esc(greet) + (name ? ', ' + esc(name) : '') + ' 👋</small><h2>' + t('tdTitle') + '</h2></div>' +
+      '<div class="td-head"><div><small class="muted">' + esc(greet) + (name ? ', ' + esc(name) : '') + '</small><h2>' + t('tdTitle') + '</h2></div>' +
       '<div class="td-ring ring" style="--p:' + pct + '"><span>' + xp + '<small>/' + goal + '</small></span></div></div>' +
       '<div class="td-streak"><b>' + HA.icon('fire') + ' ' + HA.streakNow() + '</b> <span class="muted small">' + t('tdStreak') + '</span></div>' +
       '<div class="td-week">' + week + '</div>' +

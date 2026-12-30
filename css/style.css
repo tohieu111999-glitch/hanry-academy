@@ -1067,3 +1067,16 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 .srs-v { font-size: .8rem; font-weight: 600; } .srs-col small { font-size: .7rem; color: var(--muted); white-space: nowrap; }
 
 .confetti { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 200; }
+
+/* Today panel: clearer contrast */
+.today { background: var(--card); }
+.td-head h2 { font-size: 1.3rem; font-weight: 700; }
+.td-head small { color: var(--text); opacity: .7; font-size: .9rem; }
+.td-ring { background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--accent) 14%, var(--card)) 0) !important; }
+.td-ring span { color: var(--accent); font-size: 1.15rem; } .td-ring small { color: var(--muted); }
+.td-streak { font-size: .95rem; } .td-streak .muted { color: var(--text) !important; opacity: .75; }
+.td-d i { width: 34px; height: 34px; background: var(--card); border: 2px solid color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.td-d.on i { background: var(--accent); border-color: var(--accent); }
+.td-d.now i { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent) !important; }
+.td-d small { color: var(--text); opacity: .65; font-size: .78rem; font-weight: 500; } .td-d.now small { opacity: 1; color: var(--accent); font-weight: 700; }
+.td-tile { background: var(--soft); }

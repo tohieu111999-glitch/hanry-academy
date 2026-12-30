@@ -96,7 +96,7 @@
     cards = shuffle(cards);
     let i = 0, known = 0;
     function show() {
-      if (i >= cards.length) { HA.addXP(Math.max(2, known)); return endScreen(box, '<p class="big">✅ ' + known + ' / ' + cards.length + '</p>', q, 'flash'); }
+      if (i >= cards.length) { HA.addXP(Math.max(2, known)); if (HA.confetti) setTimeout(HA.confetti, 150); return endScreen(box, '<p class="big">✅ ' + known + ' / ' + cards.length + '</p>', q, 'flash'); }
       const c = cards[i];
       box.innerHTML = '<div class="flash-wrap"><div class="muted center">' + (i + 1) + ' / ' + cards.length + '</div>' +
         '<div class="flashcard" id="fc"><div class="fc-front"><span class="zh huge">' + esc(disp(c.w)) + '</span><small class="muted">' + t('flip') + ' ↻</small></div>' +
@@ -119,7 +119,7 @@
     const total = r.ws.length;
     function show() {
       if (r.i >= total) {
-        HA.review.clear(); HA.addXP(Math.max(2, Math.min(200, r.known)));
+        HA.review.clear(); HA.addXP(Math.max(2, Math.min(200, r.known))); setTimeout(() => HA.confetti && HA.confetti(), 150);
         box.innerHTML = '<div class="card center game-end"><div class="emoji-big">🏁</div><h2>' + t('gameOver') + '</h2><p class="big">✅ ' + r.known + ' / ' + total + '</p>' +
           '<div class="row center wrap"><a class="btn green lg" href="#/notebook">' + t('navNotebook') + '</a></div></div>';
         return;

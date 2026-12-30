@@ -38,6 +38,9 @@
       '<select id="langSel" class="sel" aria-label="' + t('uiLang') + '">' + HA.LANGS.map((l) => '<option value="' + l.code + '"' + (l.code === S.settings.lang ? ' selected' : '') + '>' + l.flag + ' ' + l.name + '</option>').join('') + '</select>' +
       '<button class="seg-btn" id="scriptBtn" title="' + t('script') + '">' + (S.settings.script === 't' ? '繁' : '简') + '</button>' +
       '<button class="seg-btn" id="phonBtn" title="' + t('phonetic') + '">' + (S.settings.phon === 'zhuyin' ? 'ㄅ' : 'pīn') + '</button>' +
+      '<button class="icon-btn" id="qsBtn" title="Ctrl+K">' + HA.icon('search') + '</button>' +
+      '<button class="icon-btn theme-btn" id="themeBtn" title="' + t('themeToggle') + '">' + HA.icon(S.settings.dark ? 'sun' : 'moon') + '</button>' +
+      (HA.showInstall && HA.showInstall() ? '<button class="btn sm ghost install-btn" id="installBtn">' + HA.icon('down') + ' ' + t('installApp') + '</button>' : '') +
       '<button class="icon-btn" id="settingsBtn" title="' + t('settings') + '">' + HA.icon('settings') + '</button>' +
       (u ? '<a class="avatar" href="#/profile" title="' + esc(HA.loginName(u.email)) + '">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc((u.name || u.email)[0].toUpperCase())) + '</a>'
         : '<button class="btn sm blue" id="loginBtn">' + t('login') + '</button>') +

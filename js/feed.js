@@ -123,6 +123,7 @@
     view().innerHTML =
       '<div class="home">' +
       '<div class="home-main">' +
+      (q ? '' : HA.todayHTML()) +
       '<form class="searchbar" id="sform" role="search"><span class="sb-icon">🔎</span><input id="q" class="input" autocomplete="off" placeholder="' + t('searchPlaceholder') + '" value="' + esc(q || '') + '"><button class="btn blue sm">' + t('search') + '</button></form>' +
       '<div id="sres"></div>' +
       '<div id="feedWrap"' + (q ? ' hidden' : '') + '>' +
@@ -134,6 +135,7 @@
       '<a class="card side-card" href="#/notebook"><b>⭐ ' + t('navNotebook') + '</b><span class="small muted">' + HA.nb.list().length + ' ' + t('words') + ' · ' + nb + ' ' + t('dueToday') + '</span></a>' +
       '<div class="card side-card"><b>💡</b><span class="small muted">' + t('tapHint') + '</span></div>' +
       '</aside></div>';
+    HA.todayBind(view());
     const form = $('#sform'), inp = $('#q');
     let timer = null;
     form.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (v) { history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); doSearch(v); } };

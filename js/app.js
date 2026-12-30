@@ -45,7 +45,7 @@
       (u ? '<a class="avatar" href="#/profile" title="' + esc(HA.loginName(u.email)) + '">' + (u.photo ? '<img src="' + esc(u.photo) + '" alt="">' : esc((u.name || u.email)[0].toUpperCase())) + '</a>'
         : '<button class="btn sm blue" id="loginBtn">' + t('login') + '</button>') +
       '</div>';
-    $('#bottom').innerHTML = [['#/', 'home', 'navHome'], ['#/learn', 'learn', 'navLearn'], ['#/compose', 'pen', 'compose'], ['#/notebook', 'notebook', 'navNotebook']]
+    $('#bottom').innerHTML = [['#/', 'home', 'navHome'], ['#/learn', 'learn', 'navLearn'], ['#/vocab', 'vocab', 'navVocab'], ['#/notebook', 'notebook', 'navNotebook']]
       .map(([h, i, k]) => '<a href="' + h + '" class="' + (isActive(h) ? 'on' : '') + '"><span>' + HA.icon(i) + '</span><small>' + t(k) + '</small></a>').join('') +
       '<a href="#" id="moreBtn"><span>' + HA.icon('menu') + '</span><small>' + t('more') + '</small></a>';
     $('#foot').innerHTML =
@@ -74,7 +74,7 @@
   }
 
   HA.openMore = function () {
-    const items = navItems().filter((x) => !['#/', '#/learn', '#/notebook'].includes(x[0]))
+    const items = [['#/compose', 'pen', 'compose']].concat(navItems().filter((x) => !['#/', '#/learn', '#/vocab', '#/notebook'].includes(x[0])))
       .concat([['#/profile', 'user', 'navProfile'], ['#/feedback', 'chat', 'navFeedback'], ['#/contact', 'mail', 'navContact'], ['#/legal/terms', 'doc', 'navTerms'], ['#/legal/privacy', 'lock', 'navPrivacy'], ['#/legal/rights', 'help', 'navRights']]);
     HA.ui.modal('<h3>' + t('more') + '</h3><div class="more-grid">' + items.map(([h, i, k]) => '<a href="' + h + '" onclick="HA.ui.closeModal()"><span>' + HA.icon(i) + '</span>' + t(k) + '</a>').join('') +
       '<a href="#" onclick="HA.ui.closeModal();HA.openSettings();return false"><span>' + HA.icon('settings') + '</span>' + t('settings') + '</a></div>');

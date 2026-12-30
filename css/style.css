@@ -912,3 +912,14 @@ h1 { font-size: 1.55rem; font-weight: 600; } h2 { font-size: 1.2rem; font-weight
 .toast.good { background: var(--text); color: var(--bg); }
 .toast.bad { background: var(--red); color: #fff; }
 .seg button.on small, .seg button.on span, .chip.big.on small, .p-choice.on small { color: rgba(255,255,255,.85) !important; }
+
+/* Brand (logo HANRY Academy): navy + cyan */
+:root { --accent: #123B79; --accent-d: #0d2c5c; --brand-2: #39B8EC; }
+:root[data-theme="dark"] { --accent: #5b9bea; --accent-d: #8cbcf5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #5b9bea; --accent-d: #8cbcf5; } }
+.logo-full { display: inline-flex; align-items: center; }
+.logo-full img { height: 42px; width: auto; display: block; }
+.logo.m-only .logo-full img { height: 34px; }
+.logo-full .lf-dark { display: none; }
+:root[data-theme="dark"] .logo-full .lf-light { display: none; } :root[data-theme="dark"] .logo-full .lf-dark { display: block; }
+@media (max-width: 480px) { .logo.m-only .logo-full img { height: 30px; } }

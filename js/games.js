@@ -8,7 +8,7 @@
   const view = () => $('#view');
 
   const GAMES = [
-    ['flash', '🃏', 'gameFlash', 'gameFlashD', '#58cc02'],
+    ['flash', '🃏', 'gameFlash', 'gameFlashD', '#e8590c'],
     ['match', '⚡', 'gameMatch', 'gameMatchD', '#1cb0f6'],
     ['speed', '⏱️', 'gameSpeed', 'gameSpeedD', '#ff9600'],
     ['listen', '🎧', 'gameListen', 'gameListenD', '#ce82ff'],
@@ -62,7 +62,7 @@
     q = q || {};
     return '<div class="games-grid">' + GAMES.map(([id, icon, n, d, c]) => {
       const b = HA.state.data.games[bestKey(id, q)];
-      return '<a class="game-card" style="--c:' + c + '" href="#/game/' + id + (qs(q) ? '?' + qs(q) : '') + '"><span class="g-icon">' + icon + '</span><b>' + t(n) + '</b><small>' + t(d) + '</small>' + (b != null ? '<span class="g-best">🏆 ' + b + '</span>' : '') + '</a>';
+      return '<a class="game-card" style="--c:' + c + '" href="#/game/' + id + (qs(q) ? '?' + qs(q) : '') + '"><span class="g-icon">' + (HA.icon({ flash: 'cards', match: 'zap', speed: 'clock', listen: 'headphones', memory: 'grid', rain: 'rain', write: 'pen', tone: 'music' }[id]) || icon) + '</span><b>' + t(n) + '</b><small>' + t(d) + '</small>' + (b != null ? '<span class="g-best">🏆 ' + b + '</span>' : '') + '</a>';
     }).join('') + '</div>';
   };
   HA.route(/^\/game\/(\w+)(?:\?(.*))?$/, function (game, query) { G.play(game, parseQ(query)); });

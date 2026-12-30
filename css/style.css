@@ -889,3 +889,26 @@ h1 { font-size: 1.55rem; font-weight: 600; } h2 { font-size: 1.2rem; font-weight
 .toast, .toast.good { border-color: transparent; }
 .grid3:has(> .stat-mini) { grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat-mini { padding: 12px 6px; } .stat-mini span { font-size: .8rem; }
+
+/* Colour is back everywhere except icons (icons stay thin line) */
+.btn, .btn.green, .btn.blue, .btn.purple, .btn.orange, .btn.yellow { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:hover, .btn.green:hover, .btn.blue:hover { background: var(--accent-d); border-color: var(--accent-d); }
+.btn.white, .btn.ghost { background: var(--card); color: var(--text); border-color: var(--line2); }
+.btn.white:hover, .btn.ghost:hover { background: var(--soft); border-color: var(--line2); }
+.btn.red { background: var(--red); color: #fff; border-color: var(--red); }
+#side nav a.on { background: var(--pri-bg); color: var(--pri-text); }
+.game-card { background: color-mix(in srgb, var(--c) 10%, var(--card)) !important; }
+.game-card .g-icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--c); font-size: 1.5rem; }
+.game-card:hover { border-color: var(--c) !important; }
+.unit-head { background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--card)) !important; border-left: 0; }
+.lesson-head, .dict-head { background: color-mix(in srgb, var(--c, var(--accent)) 10%, var(--card)) !important; }
+.level-card { background: color-mix(in srgb, var(--c, var(--accent)) 7%, var(--card)); }
+.contact-card { background: color-mix(in srgb, var(--c, var(--accent)) 10%, var(--card)) !important; }
+.node.current, .node.started { background: var(--accent); color: #fff; }
+.node.done { background: var(--yellow); color: #fff; border-color: var(--yellow); }
+.lb-level, .unit-item.done .ui-n { background: var(--accent); color: #fff; border-color: var(--accent); }
+.stat-mini:nth-child(1) b { color: var(--accent); } .stat-mini:nth-child(2) b { color: #d9480f; } .stat-mini:nth-child(3) b { color: var(--yellow-d); }
+.avatar { background: var(--pri-bg); color: var(--pri-text); }
+.toast.good { background: var(--text); color: var(--bg); }
+.toast.bad { background: var(--red); color: #fff; }
+.seg button.on small, .seg button.on span, .chip.big.on small, .p-choice.on small { color: rgba(255,255,255,.85) !important; }

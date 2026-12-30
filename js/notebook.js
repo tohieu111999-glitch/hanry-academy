@@ -23,6 +23,7 @@
     }
   };
 
+  HA.nb.openReview = (bk) => reviewModal(bk || 'all');
   function reviewModal(bk) {
     const b = bk === 'all' ? null : bk;
     const zh = (l) => l.filter((x) => !x.lang || x.lang === 'zh');
@@ -57,6 +58,13 @@
     if (old) $('#rvResume', m).onclick = () => { HA.ui.closeModal(); location.hash = '#/game/flash?rv=1'; };
   }
 
+  function srsChart(list) {
+    const n = [0, 0, 0, 0, 0, 0, 0]; list.forEach((x) => { n[Math.min(6, x.box || 0)]++; });
+    const max = Math.max(1, ...n);
+    const lab = [t('srsNew'), '1', '2', '3', '4', '5', t('srsDeep')];
+    return '<div class="card srs"><div class="row between"><b>' + t('srsChart') + '</b><span class="tiny muted">SRS</span></div><div class="srs-bars">' +
+      n.map((v, i) => '<div class="srs-col"><span class="srs-v">' + v + '</span><i style="--h:' + Math.max(4, Math.round((v / max) * 100)) + '%;--d:' + (i * 60) + 'ms" class="b' + i + '"></i><small>' + lab[i] + '</small></div>').join('') + '</div></div>';
+  }
   function syncLine() {
     const st = HA.nbSync.state;
     if (!S.user || HA.api.mode !== 'firebase') return '<span class="muted">📱 ' + t('nbLocalOnly') + '</span>';
@@ -106,6 +114,7 @@
         (bk !== HA.nb.MAIN ? '<button class="btn sm ghost red-t" id="nbDelBook">🗑 ' + t('nbDelBook') + '</button>' : '') +
       '</div>' : '') +
       '<div class="grid3"><div class="card stat-mini"><b>' + list.length + '</b><span>' + t('words') + '</span></div><div class="card stat-mini"><b>' + due + '</b><span>' + t('dueToday') + '</span></div><div class="card stat-mini"><b>' + mastered + '</b><span>' + t('mastered') + '</span></div></div>' +
+      (list.length ? srsChart(list) : '') +
       '<div class="tabs small"><a href="#/notebook" class="' + (tab === 'words' ? 'on' : '') + '">📒 ' + t('wordList') + '</a><a href="#/notebook/games" class="' + (tab === 'games' ? 'on' : '') + '">🎮 ' + t('reviewGames') + '</a></div>' +
       (tab === 'games'
         ? (zhCount < 4 ? '<div class="note">' + t('needWords') + '</div>' : '') + HA.games.hubHTML(bk ? { bk } : {})

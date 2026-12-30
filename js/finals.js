@@ -213,7 +213,13 @@
       const vp = page.getViewport({ scale: (w / vp0.width) * Math.min(window.devicePixelRatio || 1, 2.5) });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      el.querySelector('canvas') && el.querySelector('canvas').remove(); el.appendChild(c);
+      el.querySelectorAll('canvas,.textLayer,.pdf-hit').forEach((x) => x.remove()); el.appendChild(c);
+      try {   // invisible text layer on top of the image: tap a Chinese word to look it up
+        const css = page.getViewport({ scale: w / vp0.width });
+        const tl = document.createElement('div'); tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', css.scale);
+        el.appendChild(tl);
+        await window.pdfjsLib.renderTextLayer({ textContentSource: await page.getTextContent(), container: tl, viewport: css, textDivs: [] }).promise;
+      } catch (e) {}
     };
     const io = new IntersectionObserver((es) => es.forEach((en) => en.isIntersecting && render(en.target)), { rootMargin: '900px 0px' });
     pages.forEach((p) => io.observe(p));
@@ -229,6 +235,32 @@
     $('#zIn').onclick = () => rezoom(zoom + 0.2);
     $('#zOut').onclick = () => rezoom(zoom - 0.2);
     wrap.oncontextmenu = (e) => e.preventDefault();
+    wrap.addEventListener('click', (e) => {
+      const sp = e.target.closest('.textLayer span'); if (!sp) return;
+      const node = sp.firstChild; if (!node || node.nodeType !== 3) return;
+      let off = -1;
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(e.clientX, e.clientY); if (r && r.startContainer === node) off = r.startOffset; }
+      else if (document.caretPositionFromPoint) { const r = document.caretPositionFromPoint(e.clientX, e.clientY); if (r && r.offsetNode === node) off = r.offset; }
+      const text = node.textContent;
+      if (off < 0) {   // fall back to measuring each character
+        for (let i = 0; i < text.length; i++) { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getBoundingClientRect(); if (e.clientX >= b.left && e.clientX <= b.right) { off = i; break; } }
+      }
+      if (off < 0) return;
+      // the caret lands between characters: prefer the character under the finger
+      const ch = (i) => { const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); return r.getBoundingClientRect(); };
+      if (off > 0 && (off >= text.length || e.clientX < ch(off).left)) off--;
+      let pos = 0, tok = null;
+      for (const tk of HA.zh.analyze(text)) { const L = tk.text.length; if (off >= pos && off < pos + L) { tok = Object.assign({ start: pos }, tk); break; } pos += L; }
+      if (!tok || !tok.han) return;
+      e.stopPropagation();
+      const r = document.createRange(); r.setStart(node, tok.start); r.setEnd(node, tok.start + tok.text.length);
+      const b = r.getBoundingClientRect(), pb = sp.closest('.pdf-p').getBoundingClientRect();
+      wrap.querySelectorAll('.pdf-hit').forEach((x) => x.remove());
+      const hit = document.createElement('span'); hit.className = 'w pdf-hit'; hit.dataset.w = tok.text; hit.dataset.lang = 'zh';
+      Object.assign(hit.style, { left: b.left - pb.left - 2 + 'px', top: b.top - pb.top - 2 + 'px', width: b.width + 4 + 'px', height: b.height + 4 + 'px' });
+      sp.closest('.pdf-p').appendChild(hit);
+      hit.click();
+    });
     const save = () => HA.saveData();
     window.addEventListener('hashchange', save, { once: true });
   });

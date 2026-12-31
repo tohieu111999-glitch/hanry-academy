@@ -1379,3 +1379,4 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 @keyframes scShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .sc-end h2 { margin: 10px 0 18px; } .sc-score { font-size: 4rem; font-weight: 800; color: var(--accent); } .sc-score small { font-size: .4em; color: var(--muted); }
 .sc-end .sc-go { width: auto; padding: 13px 26px; }
+.wel { overflow: clip; }

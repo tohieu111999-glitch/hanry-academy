@@ -192,8 +192,9 @@
       '<div class="chips-row mb">' + subs.map((s) => '<span class="chip big ' + (s.id === 'zh' ? 'on' : 'soon') + '">' + s.icon + ' ' + esc(HA.subjectName(s)) + (s.id === 'zh' ? '' : ' · ' + t('comingSoon')) + '</span>').join('') + '</div>' +
       '<section class="unit-block"><div class="ub-head"><div><small>' + t('part') + ' 1</small><h2>🔤 ' + t('readPhonetic') + '</h2><p class="small">' + t('readPhoneticD') + '</p></div>' +
       '<div class="seg" id="modeSeg"><button data-v="pinyin" class="' + (mode() === 'pinyin' ? 'on' : '') + '">Pinyin<br><small>hàn yǔ</small></button><button data-v="zhuyin" class="' + (mode() === 'zhuyin' ? 'on' : '') + '">Zhuyin 注音<br><small>ㄏㄢˋ ㄩˇ</small></button></div></div>' +
-      '<div class="unit-list">' + UNITS.map((u, i) => '<a class="unit-item ' + (done(u.id) != null ? 'done' : '') + '" href="#/learn/unit/' + u.id + '"><span class="ui-n">' + (done(u.id) != null ? '✓' : i + 1) + '</span><span class="ui-icon">' + u.icon + '</span><span class="ui-text"><b>' + esc(unitName(u)) + '</b><small>' + (u.items ? u.items.length + ' ' + t('items') : u.kind === 'syl' ? SYL_COUNT + ' ' + t('syllables') : t('rulesLabel')) + (done(u.id) != null ? ' · ' + t('best') + ' ' + done(u.id) + '%' : '') + '</small></span><span>›</span></a>').join('') +
-      '<a class="unit-item practice" href="#/learn/practice/all"><span class="ui-n">★</span><span class="ui-icon">🎯</span><span class="ui-text"><b>' + t('practiceAll') + '</b><small>' + t('practiceAllD') + '</small></span><span>›</span></a></div></section>' +
+      '<a class="sc-open" href="#/learn/sounds"><span class="sc-open-ic">' + HA.icon('headphones') + '</span><span><b>' + t('scOpen') + '</b><small>' + t('scOpenD') + '</small></span><span class="sc-open-tiles"><i>' + (mode() === 'zhuyin' ? 'ㄅ' : 'b') + '</i><i>' + (mode() === 'zhuyin' ? 'ㄆ' : 'p') + '</i><i>' + (mode() === 'zhuyin' ? 'ㄇ' : 'm') + '</i></span></a>' +
+      '<details class="sc-more"><summary>' + t('scDetail') + '</summary><div class="unit-list">' + UNITS.map((u, i) => '<a class="unit-item ' + (done(u.id) != null ? 'done' : '') + '" href="#/learn/unit/' + u.id + '"><span class="ui-n">' + (done(u.id) != null ? '✓' : i + 1) + '</span><span class="ui-icon">' + u.icon + '</span><span class="ui-text"><b>' + esc(unitName(u)) + '</b><small>' + (u.items ? u.items.length + ' ' + t('items') : u.kind === 'syl' ? SYL_COUNT + ' ' + t('syllables') : t('rulesLabel')) + (done(u.id) != null ? ' · ' + t('best') + ' ' + done(u.id) + '%' : '') + '</small></span><span>›</span></a>').join('') +
+      '<a class="unit-item practice" href="#/learn/practice/all"><span class="ui-n">★</span><span class="ui-icon">🎯</span><span class="ui-text"><b>' + t('practiceAll') + '</b><small>' + t('practiceAllD') + '</small></span><span>›</span></a></div></details></section>' +
       [[2, '📘', 'part2'], [3, '📗', 'part3'], [4, '📚', 'part4']].map(([n, i, k]) => '<section class="unit-block locked"><div class="ub-head"><div><small>' + t('part') + ' ' + n + '</small><h2>' + i + ' ' + t(k) + '</h2><p class="small muted">⏳ ' + t('updatingSoon') + '</p></div></div></section>').join('');
     $('#modeSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; S.settings.phon = b.dataset.v; HA.saveSettings(); HA.refresh(); };
   });
@@ -294,4 +295,121 @@
     };
     ask();
   });
+
+  /* ---------- Sound chart: only sounds. Tap a tile to hear it; a bar under each tile shows practice;
+     "Learn to read" quizzes the weakest sounds first. Pinyin or Zhuyin (ㄅㄆㄇㄈ). ---------- */
+  Object.assign(HA.t.raw, {
+    scTitle: ['Cùng học phát âm tiếng Trung', 'Learn the sounds of Chinese', '一起学中文发音', '一起學中文發音', '中国語の発音を学ぼう'],
+    scSub: ['Chạm vào từng ô để nghe. Thanh dưới mỗi ô là mức đã luyện.', 'Tap a tile to hear it. The bar shows how well you know it.', '点每个格子听发音，下方长条是练习程度。', '點每個格子聽發音，下方長條是練習程度。', 'タップで再生。バーは習熟度。'],
+    scPractice: ['Học đọc phiên âm', 'Practice reading', '练习认读', '練習認讀', '読みを練習'],
+    scTones: ['Thanh điệu', 'Tones', '声调', '聲調', '声調'],
+    scTonesD: ['Mỗi âm tiết có 4 thanh và 1 thanh nhẹ', 'Each syllable has 4 tones plus a neutral tone', '每个音节有四个声调和轻声', '每個音節有四個聲調和輕聲', '4つの声調と軽声'],
+    scIni: ['Âm đầu', 'Initials', '声母', '聲母', '声母'],
+    scIniD: ['Âm mở đầu của một âm tiết', 'The sound that starts a syllable', '音节开头的音', '音節開頭的音', '音節の最初の音'],
+    scFin: ['Âm cuối', 'Finals', '韵母', '韻母', '韻母'],
+    scFinD: ['Phần vần của một âm tiết', 'The rhyme part of a syllable', '音节的韵', '音節的韻', '音節の韻'],
+    scZyMed: ['Âm đệm & vận mẫu', 'Medials & finals', '介音与韵母', '介音與韻母', '介音と韻母'],
+    scZyMedD: ['16 ký hiệu vần cơ bản', 'The 16 basic rhyme symbols', '16 个基本韵符', '16 個基本韻符', '16の基本韻符'],
+    scZyComb: ['Vần ghép', 'Combined finals', '结合韵', '結合韻', '結合韻'],
+    scZyCombD: ['Âm đệm ㄧ ㄨ ㄩ ghép với vận', 'ㄧ ㄨ ㄩ joined with a final', 'ㄧ ㄨ ㄩ 与韵母结合', 'ㄧ ㄨ ㄩ 與韻母結合', 'ㄧㄨㄩ＋韻'],
+    scTone: ['thanh', 'tone', '声', '聲', '声'], scNeutral: ['thanh nhẹ', 'neutral', '轻声', '輕聲', '軽声'],
+    scExample: ['Ví dụ', 'Example', '例子', '例子', '例'],
+    scListen: ['Nghe rồi chọn ô đúng', 'Listen and pick the right tile', '听音选出正确的格子', '聽音選出正確的格子', '聞いて正しいものを選ぶ'],
+    scReplay: ['Nghe lại', 'Replay', '再听一次', '再聽一次', 'もう一度'],
+    scResult: ['Đúng {n} / {t} câu', '{n} / {t} correct', '答对 {n} / {t} 题', '答對 {n} / {t} 題', '{t}問中{n}問正解'],
+    scAgain: ['Luyện tiếp', 'Practice more', '继续练习', '繼續練習', 'もっと練習'],
+    scClose: ['Xong', 'Done', '完成', '完成', '完了'],
+    scDetail: ['Bài giảng chi tiết (cách đọc, quy tắc, ghép âm)', 'Detailed lessons (tips, rules, combining)', '详细课程（发音要领、规则、拼读）', '詳細課程（發音要領、規則、拼讀）', '詳しいレッスン'],
+    scOpen: ['Mở bảng phát âm', 'Open the sound chart', '打开发音表', '打開發音表', '発音表を開く'],
+    scOpenD: ['Thanh điệu, âm đầu, âm cuối — chạm để nghe, luyện nghe chọn âm', 'Tones, initials, finals — tap to hear, then practise', '声调、声母、韵母——点击收听并练习', '聲調、聲母、韻母——點擊收聽並練習', '声調・声母・韻母をタップで再生'],
+  });
+  const EXTRA = { ê: ['ê', '欸', 'ê', 'Như "ê" tiếng Việt (ít dùng một mình)', 'Like "e" in "bet"'] };
+  const ALLF = FINALS1.concat(FINALS2, FINALS3);
+  const info = (k) => INITIALS.find((x) => x[0] === k) || ALLF.find((x) => x[0] === k) || EXTRA[k];
+  const ZY2PY = { 'ㄧ': 'i', 'ㄨ': 'u', 'ㄩ': 'ü', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e', 'ㄝ': 'ê', 'ㄞ': 'ai', 'ㄟ': 'ei', 'ㄠ': 'ao', 'ㄡ': 'ou', 'ㄢ': 'an', 'ㄣ': 'en', 'ㄤ': 'ang', 'ㄥ': 'eng', 'ㄦ': 'er' };
+  const ROWS_INI = [['b', 'p', 'm', 'f'], ['d', 't', 'n', 'l'], ['g', 'k', 'h', ''], ['j', 'q', 'x', ''], ['z', 'c', 's', ''], ['zh', 'ch', 'sh', 'r']];
+  const ROWS_FIN = [['a', 'ai', 'ao', 'an', 'ang'], ['e', 'ei', 'en', 'eng', ''], ['o', 'ou', 'ong', '', ''], ['i', 'ia', 'ie', 'iao', 'iu'], ['', 'ian', 'in', '', ''], ['', 'iang', 'ing', 'iong', ''], ['u', 'ua', 'uo', 'uai', 'ui'], ['', 'uan', 'un', 'uang', 'ueng'], ['ü', 'üe', 'üan', 'ün', ''], ['er', '', '', '', '']];
+  const ROWS_ZYB = [['ㄧ', 'ㄨ', 'ㄩ', ''], ['ㄚ', 'ㄛ', 'ㄜ', 'ㄝ'], ['ㄞ', 'ㄟ', 'ㄠ', 'ㄡ'], ['ㄢ', 'ㄣ', 'ㄤ', 'ㄥ'], ['ㄦ', '', '', '']];
+  const ROWS_ZYC = [['ia', 'ie', 'iao', 'iu', ''], ['ian', 'in', 'iang', 'ing', ''], ['ua', 'uo', 'uai', 'ui', ''], ['uan', 'un', 'uang', 'ong', ''], ['üe', 'üan', 'ün', 'iong', '']];
+  const lvKey = (k) => mode() + ':' + k;
+  const lvOf = (k) => ((S.data.sounds || {})[lvKey(k)] || 0);
+  const setLv = (k, d) => { S.data.sounds = S.data.sounds || {}; S.data.sounds[lvKey(k)] = Math.max(0, Math.min(5, lvOf(k) + d)); HA.saveData(); };
+  const nameOf = (k) => (k[0] === 't' && /^t\d$/.test(k) ? null : NAME[k] || (k === 'ê' ? 'ㄝ' : null));
+  function playKey(k) {
+    if (/^t\d$/.test(k)) { const tn = +k[1]; if (tn < 5) playSyl('ma', tn); else say(['吗']); return; }
+    const n = nameOf(k); if (n) say([n]); else say([info(k)[1]]);
+  }
+  const big = (k) => { if (/^t\d$/.test(k)) { const tn = +k[1]; return mode() === 'zhuyin' ? (tn === 5 ? '˙ㄇㄚ' : 'ㄇㄚ' + ['', 'ˊ', 'ˇ', 'ˋ'][tn - 1]) : (tn === 5 ? 'ma' : toned('ma', tn)); } return mode() === 'zhuyin' ? (ZI_ONLY[k] || NAME[k] || (k === 'ê' ? 'ㄝ' : k)) : k; };
+  const small = (k) => { if (/^t\d$/.test(k)) return +k[1] === 5 ? t('scNeutral') : t('scTone') + ' ' + k[1]; return mode() === 'zhuyin' ? (k === 'ê' ? 'ê' : k) : (ZI_ONLY[k] || NAME[k] || ''); };
+  const tile = (k, cls) => k ? '<button class="sc-t ' + (cls || '') + '" data-sk="' + esc(k) + '"><b class="' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><small>' + esc(small(k)) + '</small><i style="--lv:' + (lvOf(k) * 20) + '%"></i></button>' : '<span class="sc-t empty"></span>';
+  const grid = (rows, cols, id) => '<div class="sc-grid"' + (id ? ' id="' + id + '"' : '') + ' style="--cols:' + cols + '">' + rows.map((r) => r.map((k) => tile(k)).join('')).join('') + '</div>';
+  const sec = (title, desc, body) => '<section class="sc-sec"><h2>' + t(title) + '</h2><p class="muted small">' + t(desc) + '</p>' + body + '</section>';
+  function chartKeys() {
+    const tones = ['t1', 't2', 't3', 't4', 't5'];
+    const ini = ROWS_INI.flat().filter(Boolean);
+    const fin = mode() === 'zhuyin' ? ROWS_ZYB.flat().filter(Boolean).map((z) => ZY2PY[z]).concat(ROWS_ZYC.flat().filter(Boolean)) : ROWS_FIN.flat().filter(Boolean);
+    return { tones, ini, fin };
+  }
+  HA.route(/^\/learn\/sounds$/, function () {
+    const zyRows = (rows) => rows.map((r) => r.map((z) => (z ? ZY2PY[z] || z : '')));
+    view().innerHTML = '<a class="back" href="#/learn">← ' + t('navLearn') + '</a>' +
+      '<div class="sc-head"><div><h1>' + t('scTitle') + '</h1><p class="muted">' + t('scSub') + '</p></div>' +
+      '<div class="seg" id="scMode"><button data-v="pinyin" class="' + (mode() === 'pinyin' ? 'on' : '') + '">Pinyin</button><button data-v="zhuyin" class="' + (mode() === 'zhuyin' ? 'on' : '') + '">注音 ㄅㄆㄇ</button></div></div>' +
+      '<div class="sc-sticky"><button class="btn sc-go" id="scGo">' + HA.icon('headphones') + ' ' + t('scPractice') + '</button></div>' +
+      sec('scTones', 'scTonesD', '<div class="sc-grid" style="--cols:5">' + ['t1', 't2', 't3', 't4', 't5'].map((k) => tile(k, 'tone')).join('') + '</div>') +
+      sec('scIni', 'scIniD', grid(ROWS_INI, 4, 'iniGrid')) +
+      (mode() === 'zhuyin' ? sec('scZyMed', 'scZyMedD', grid(zyRows(ROWS_ZYB), 4, 'finGrid')) + sec('scZyComb', 'scZyCombD', grid(ROWS_ZYC, 5)) : sec('scFin', 'scFinD', grid(ROWS_FIN, 5, 'finGrid'))) +
+      '<div class="sc-sheet" id="scSheet" hidden></div>';
+    const sheet = $('#scSheet');
+    const show = (k) => {
+      HA.ui.$$('.sc-t.on').forEach((x) => x.classList.remove('on'));
+      HA.ui.$$('[data-sk="' + k + '"]').forEach((x) => { x.classList.add('on'); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); });
+      let h;
+      if (/^t\d$/.test(k)) { const it = TONES[+k[1] - 1]; h = '<b class="sc-big ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><div><p>' + esc(vi() ? it[3] : it[4]) + '</p><span class="sc-ex" data-ex="' + esc(it[1]) + '">' + HA.icon('sound') + ' <b class="zh">' + esc(Z.disp(it[1])) + '</b> ' + esc(exPhon(it[2])) + '</span></div>'; }
+      else { const it = info(k); h = '<b class="sc-big ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><div><small class="muted">' + esc(small(k)) + '</small><p>' + esc(vi() ? it[3] : it[4]) + '</p><span class="sc-ex" data-ex="' + esc(it[1]) + '">' + HA.icon('sound') + ' ' + t('scExample') + ': <b class="zh">' + esc(Z.disp(it[1])) + '</b> ' + esc(exPhon(it[2])) + '</span></div>'; }
+      sheet.innerHTML = '<button class="sc-x" data-close>✕</button>' + h; sheet.hidden = false; sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in');
+    };
+    view().onclick = (e) => {
+      const m = e.target.closest('#scMode button'); if (m) { S.settings.phon = m.dataset.v; HA.saveSettings(); HA.refresh(); return; }
+      const tl = e.target.closest('[data-sk]'); if (tl) { playKey(tl.dataset.sk); show(tl.dataset.sk); return; }
+      const ex = e.target.closest('[data-ex]'); if (ex) { say([ex.dataset.ex]); return; }
+      if (e.target.closest('[data-close]')) { sheet.hidden = true; HA.ui.$$('.sc-t.on').forEach((x) => x.classList.remove('on')); return; }
+      if (e.target.closest('#scGo')) practice();
+    };
+  });
+  // quiz: 10 rounds, weakest sounds first; options come from the same group
+  function practice() {
+    const K = chartKeys();
+    const groups = [K.tones, K.ini, K.fin];
+    const all = groups.flat().map((k) => ({ k, g: groups.find((g) => g.includes(k)) }));
+    const pickQ = () => { const sorted = shuffle(all.slice()).sort((a, b) => lvOf(a.k) - lvOf(b.k)); return sorted.slice(0, 18); };
+    let pool = shuffle(pickQ()).slice(0, 10), i = 0, right = 0;
+    const w = document.createElement('div'); w.className = 'sc-quiz'; document.body.appendChild(w); document.body.classList.add('noscroll');
+    const close = () => { w.remove(); document.body.classList.remove('noscroll'); HA.dispatch(true); };
+    const ask = () => {
+      if (i >= pool.length) {
+        if (right >= 7 && HA.confetti) HA.confetti();
+        if (HA.addXP) HA.addXP(right);
+        w.innerHTML = '<div class="sc-q-in sc-end"><div class="sc-score">' + right + '<small>/' + pool.length + '</small></div><h2>' + t('scResult').replace('{n}', right).replace('{t}', pool.length) + '</h2><div class="row gap center wrap"><button class="btn sc-go" data-q="again">' + t('scAgain') + '</button><button class="btn ghost" data-q="close">' + t('scClose') + '</button></div></div>';
+        return;
+      }
+      const q = pool[i];
+      const opts = shuffle([q.k].concat(shuffle(q.g.filter((x) => x !== q.k)).slice(0, 3)));
+      w.innerHTML = '<div class="sc-q-in"><div class="sc-q-top"><button class="sc-x" data-q="close">✕</button><div class="sc-prog"><i style="width:' + (i / pool.length * 100) + '%"></i></div><span>' + (i + 1) + '/' + pool.length + '</span></div>' +
+        '<p class="sc-q-h">' + t('scListen') + '</p><button class="sc-play" data-q="play">' + HA.icon('sound') + '</button><button class="btn sm ghost" data-q="play">' + HA.icon('refresh') + ' ' + t('scReplay') + '</button>' +
+        '<div class="sc-opts">' + opts.map((k) => '<button class="sc-t big" data-a="' + esc(k) + '"><b class="' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><small>' + esc(small(k)) + '</small></button>').join('') + '</div></div>';
+      setTimeout(() => playKey(q.k), 350);
+    };
+    w.onclick = (e) => {
+      const b = e.target.closest('[data-q]');
+      if (b) { const a = b.dataset.q; if (a === 'close') close(); else if (a === 'play') { playKey(pool[i].k); const pl = w.querySelector('.sc-play'); pl && (pl.classList.remove('ring'), void pl.offsetWidth, pl.classList.add('ring')); } else if (a === 'again') { pool = shuffle(pickQ()).slice(0, 10); i = 0; right = 0; ask(); } return; }
+      const o = e.target.closest('[data-a]'); if (!o || w.querySelector('.sc-opts.done')) return;
+      const q = pool[i], ok = o.dataset.a === q.k;
+      w.querySelector('.sc-opts').classList.add('done');
+      o.classList.add(ok ? 'ok' : 'no'); if (!ok) w.querySelector('[data-a="' + q.k + '"]').classList.add('ok');
+      setLv(q.k, ok ? 1 : -1); if (ok) right++;
+      setTimeout(() => { i++; ask(); }, ok ? 900 : 1700);
+    };
+    ask();
+  }
 })();

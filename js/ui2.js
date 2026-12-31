@@ -62,21 +62,80 @@
     };
   };
 
-  /* ---------- welcome hero for guests ---------- */
+  /* ---------- welcome hero for guests (full width, animated) ---------- */
+  Object.assign(HA.t.raw, {
+    wlBadge: ['Miễn phí · Không quảng cáo', 'Free · No ads', '免费 · 无广告', '免費 · 無廣告', '無料・広告なし'],
+    wlH1a: ['Học tiếng Trung', 'Learn Chinese', '学中文', '學中文', '中国語を'],
+    wlH1b: ['mỗi ngày', 'every day', '每一天', '每一天', '毎日'],
+    wlH1c: ['dễ như lướt mạng', 'as easy as scrolling', '像刷手机一样简单', '像滑手機一樣簡單', 'スクロール感覚で'],
+    wlTags: ['Phồn thể & giản thể,Pinyin & chú âm,TOCFL Band A – C,Giọng đọc chuẩn', 'Traditional & simplified,Pinyin & zhuyin,TOCFL Band A – C,Native-like voice', '繁体与简体,拼音与注音,TOCFL A–C,标准发音', '繁體與簡體,拼音與注音,TOCFL A–C,標準發音', '繁体・簡体,ピンイン・注音,TOCFL A–C,音声'],
+    wlSaved: ['Đã lưu vào sổ tay', 'Saved to notebook', '已加入生词本', '已加入生詞本', 'ノートに保存'],
+    wlStreak: ['7 ngày liên tiếp', '7-day streak', '连续 7 天', '連續 7 天', '7日連続'],
+    wlTyping: ['Gõ thử…', 'Type…', '输入…', '輸入…', '入力…'],
+  });
+  const DEMO = [['學習', 'xuéxí', 'học tập', 'study'], ['朋友', 'péngyou', 'bạn bè', 'friend'], ['好吃', 'hǎochī', 'ngon', 'delicious'], ['加油', 'jiāyóu', 'cố lên!', 'go for it!'], ['夢想', 'mèngxiǎng', 'ước mơ', 'dream']];
+  const QUERIES = ['xin chào', 'nǐ hǎo', '謝謝', 'cố lên'];
   const today = HA.todayHTML;
   HA.todayHTML = function () {
     if (S.user) return today();
-    const n = Math.round(122000 / 1000);
-    const chars = ['學', '中', '文', '你', '好', '書', '愛', '字', '說', '海'];
-    return '<section class="hero card">' +
-      '<div class="hero-bg" aria-hidden="true">' + chars.map((c, i) => '<span style="--i:' + i + ';top:' + ((i * 37) % 80 + 4) + '%">' + c + '</span>').join('') + '</div>' +
-      '<div class="hero-in"><h1>' + t('hrTitle') + '</h1><p>' + t('hrSub') + '</p>' +
-      '<div class="hero-try"><small>' + t('hrTry') + ' 👉</small><span class="zh">' + HA.R('你好，歡迎！', { ruby: false, script: S.settings.script }) + '</span></div>' +
-      '<div class="row gap wrap"><a class="btn green" href="#/learn">' + HA.icon('play') + ' ' + t('hrStart') + '</a><button class="btn white" id="hrSignup">' + HA.icon('user') + ' ' + t('hrSignup') + '</button></div></div>' +
-      '<div class="hero-stats">' +
-        [[n + 'k+', 'hrF1', 'book', '#/word'], ['', 'hrF2', 'sound', '#/learn'], ['10.000+', 'hrF3', 'vocab', '#/vocab'], ['', 'hrF4', 'notebook', '#/notebook']].map(([v, l, ic, h]) => '<a class="hs" href="' + h + '"><span class="hs-ic">' + HA.icon(ic) + '</span>' + (v ? '<b>' + v + '</b>' : '') + '<small>' + t(l) + '</small></a>').join('') +
+    const vi = S.settings.lang === 'vi';
+    const d0 = DEMO[0];
+    const card = (d) => '<div class="wl-zh">' + esc(S.settings.script === 's' ? HA.zh.toSimp(d[0]) : d[0]) + '</div><div class="wl-py">' + esc(d[1]) + '</div><div class="wl-mn">' + esc(vi ? d[2] : d[3]) + '</div>';
+    return '<section class="wel" id="wel">' +
+      '<div class="wl-mesh" aria-hidden="true"><i></i><i></i><i></i></div><div class="wl-grid" aria-hidden="true"></div>' +
+      '<div class="wl-l">' +
+        '<span class="wl-badge">' + HA.icon('sparkle') + ' ' + t('wlBadge') + '</span>' +
+        '<h1>' + t('wlH1a') + ' <span class="wl-hl">' + t('wlH1b') + '</span><br><small>' + t('wlH1c') + '</small></h1>' +
+        '<p>' + t('hrSub') + '</p>' +
+        '<div class="wl-search"><span>' + HA.icon('search') + '</span><b id="wlType"></b><i class="wl-caret"></i><em class="wl-res" id="wlRes"></em></div>' +
+        '<div class="wl-cta"><a class="btn wl-go" href="#/learn">' + t('hrStart') + ' ' + HA.icon('play') + '</a><button class="btn wl-ghost" id="hrSignup">' + HA.icon('user') + ' ' + t('hrSignup') + '</button></div>' +
+        '<div class="wl-tags">' + t('wlTags').split(',').map((x) => '<span>' + HA.icon('check') + ' ' + esc(x) + '</span>').join('') + '</div>' +
+      '</div>' +
+      '<div class="wl-r" aria-hidden="true"><div class="wl-stage">' +
+        '<div class="wl-card back2"></div><div class="wl-card back1"></div>' +
+        '<div class="wl-card main" id="wlCard">' + card(d0) + '<div class="wl-bar"><span>' + HA.icon('sound') + '</span><span>' + HA.icon('star', 'fill') + '</span><span>' + HA.icon('image') + '</span></div></div>' +
+        '<div class="wl-chip c1">' + HA.icon('sound') + ' <span class="zh">nǐ hǎo</span></div>' +
+        '<div class="wl-chip c2">' + HA.icon('star', 'fill') + ' ' + t('wlSaved') + '</div>' +
+        '<div class="wl-chip c3">' + HA.icon('fire') + ' ' + t('wlStreak') + '</div>' +
+        '<div class="wl-chip c4">TOCFL A</div>' +
+      '</div></div>' +
+      '<div class="wl-stats">' +
+        [[122000, 'k+', 'hrF1', 'book', '#/word'], [10000, '+', 'hrF3', 'vocab', '#/vocab'], [0, '', 'hrF2', 'sound', '#/learn'], [0, '', 'hrF4', 'notebook', '#/notebook']].map(([v, suf, l, ic, h]) => '<a class="wl-st" href="' + h + '"><span class="wl-sic">' + HA.icon(ic) + '</span><span>' + (v ? '<b data-to="' + v + '" data-suf="' + suf + '">0</b>' : '') + '<small>' + t(l) + '</small></span></a>').join('') +
       '</div></section>' + today();
   };
+  let wlTimers = [];
+  function wlAnimate(root) {
+    wlTimers.forEach(clearInterval); wlTimers = [];
+    const wel = $('#wel', root); if (!wel) return;
+    const home = wel.closest('.home'); if (home) home.parentNode.insertBefore(wel, home);   // span the full width above the feed
+    // count-up
+    wel.querySelectorAll('[data-to]').forEach((b) => {
+      const to = +b.dataset.to, suf = b.dataset.suf, k = suf === 'k+'; const t0 = performance.now();
+      const f = (now) => { const p = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - p, 3); const v = Math.round(to * e); b.textContent = (k ? Math.round(v / 1000) : v.toLocaleString('vi-VN')) + suf; if (p < 1 && b.isConnected) requestAnimationFrame(f); };
+      setTimeout(() => requestAnimationFrame(f), 300);
+    });
+    // flipping word card
+    let i = 0; const cardEl = $('#wlCard', wel); const vi = S.settings.lang === 'vi';
+    wlTimers.push(setInterval(() => {
+      if (!cardEl.isConnected) return wlTimers.forEach(clearInterval);
+      i = (i + 1) % DEMO.length; const d = DEMO[i];
+      cardEl.classList.add('flip');
+      setTimeout(() => { cardEl.querySelector('.wl-zh').textContent = S.settings.script === 's' ? HA.zh.toSimp(d[0]) : d[0]; cardEl.querySelector('.wl-py').textContent = d[1]; cardEl.querySelector('.wl-mn').textContent = vi ? d[2] : d[3]; cardEl.classList.remove('flip'); }, 300);
+    }, 3200));
+    // typing demo in the fake search box
+    const ty = $('#wlType', wel), res = $('#wlRes', wel); let q = 0, c = 0, dir = 1, hold = 0;
+    const answer = (s) => { const r = HA.zh.hasHan(s) ? HA.zh.lookup(HA.zh.toSimp(s)) : null; const e = r && (r.cur || r.list[0]); if (e) return HA.zh.phon(HA.zh.pinyinNumToMarks(e.p)) + ' · ' + (HA.ui.meaningOf(e).split(/[;,]/)[0]); return { 'xin chào': '你好 · nǐ hǎo', 'nǐ hǎo': '你好 · xin chào', 'cố lên': '加油 · jiāyóu' }[s] || ''; };
+    wlTimers.push(setInterval(() => {
+      if (!ty.isConnected) return;
+      const s = QUERIES[q];
+      if (hold > 0) { hold--; return; }
+      c += dir; ty.textContent = [...s].slice(0, c).join('');
+      if (dir > 0 && c >= [...s].length) { res.textContent = '→ ' + answer(s); res.classList.add('on'); dir = -1; hold = 14; }
+      else if (dir < 0 && c <= 0) { res.classList.remove('on'); dir = 1; q = (q + 1) % QUERIES.length; hold = 3; }
+    }, 110));
+  }
+  const tbH = HA.todayBind;
+  HA.todayBind = function (root) { tbH(root); if (!S.user) wlAnimate(root || document); };
   document.addEventListener('click', (e) => { if (e.target.closest('#hrSignup')) HA.openLogin('signup'); });
 
   /* ---------- first-visit tour ---------- */

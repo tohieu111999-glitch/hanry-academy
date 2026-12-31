@@ -237,7 +237,8 @@
             '<small class="muted"> · ' + q.n + ' ' + t('questionsN') + (q.timeLimit ? ' · ⏱️ ' + q.timeLimit + ' min' : '') + '</small>' +
             (q.openAt || q.closeAt ? '<br><small class="muted">🕐 ' + (q.openAt ? fmt(q.openAt) : '…') + ' → ' + (q.closeAt ? fmt(q.closeAt) : '…') + '</small>' : '') + '</div><div class="row wrap">' +
             '<a class="btn green sm" href="#/class/' + esc(c.id) + '/quiz/' + esc(q.id) + '">✏️ ' + t('takeQuiz') + '</a>' +
-            (owner ? '<a class="btn blue sm" href="#/class/' + esc(c.id) + '/quiz/' + esc(q.id) + '/results">📊 ' + t('gradebook') + '</a><a class="btn white sm" href="#/class/' + esc(c.id) + '/quiz-edit/' + esc(q.id) + '">' + t('edit') + '</a>' : '') +
+            (owner ? '<a class="btn blue sm" href="#/class/' + esc(c.id) + '/quiz/' + esc(q.id) + '/results">📊 ' + t('gradebook') + '</a><a class="btn white sm" href="#/class/' + esc(c.id) + '/quiz-edit/' + esc(q.id) + '">' + t('edit') + '</a>' +
+              (HA.teach ? '<button class="btn white sm" data-tq="present|' + esc(c.id) + '|' + esc(q.id) + '">📺 ' + t('tcPresent') + '</button><button class="btn white sm" data-tq="print|' + esc(c.id) + '|' + esc(q.id) + '">🖨️ ' + t('tcPrint') + '</button><button class="btn white sm" data-tq="copy|' + esc(c.id) + '|' + esc(q.id) + '">📋 ' + t('tcCopyTo') + '</button>' : '') : '') +
             '</div></div>').join('') + '</div>' : '<div class="empty card">' + t('noQuiz') + '</div>');
       } catch (e) { el.innerHTML = errBox(e); }
     }
@@ -767,7 +768,8 @@
       view().innerHTML = '<a class="back" href="#/class/' + esc(cid) + '">← ' + esc(c.name) + '</a><div class="page-head"><h1>📊 ' + esc(quiz.title) + '</h1></div>' +
         '<div class="card qz-reveal ' + (quiz.reveal ? 'on' : '') + '"><div><b>' + (quiz.reveal ? '📢 ' + t('revealOn') : '🔒 ' + t('revealOff')) + '</b><p class="small muted">' + t('revealHelp') + '</p></div>' +
           '<button class="btn ' + (quiz.reveal ? 'ghost' : 'orange') + '" id="revealBtn">' + (quiz.reveal ? '🙈 ' + t('hideAnswers') : '📢 ' + t('publishAnswers')) + '</button></div>' +
-        '<div class="row wrap mb"><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz/' + esc(qid) + '">👀 ' + t('takeQuiz') + '</a><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz-edit/' + esc(qid) + '">' + t('edit') + '</a><button class="btn blue sm" id="csv">⬇️ ' + t('exportCsv') + '</button></div>' +
+        '<div class="row wrap mb"><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz/' + esc(qid) + '">👀 ' + t('takeQuiz') + '</a><a class="btn white sm" href="#/class/' + esc(cid) + '/quiz-edit/' + esc(qid) + '">' + t('edit') + '</a><button class="btn blue sm" id="csv">⬇️ ' + t('exportCsv') + '</button>' +
+          (HA.teach ? '<button class="btn white sm" data-tq="present|' + esc(cid) + '|' + esc(qid) + '">📺 ' + t('tcPresent') + '</button><button class="btn orange sm" data-tq="review|' + esc(cid) + '|' + esc(qid) + '">♻️ ' + t('tcReview') + '</button><button class="btn white sm" data-tq="printkey|' + esc(cid) + '|' + esc(qid) + '">🖨️ ' + t('tcPrintKey') + '</button>' : '') + '</div>' +
         '<div class="qz-stats"><div class="card"><b>' + rows.length + '</b><span>' + t('submittedN') + '</span></div><div class="card"><b>' + notDone + '</b><span>' + t('notSubmitted') + '</span></div>' +
         '<div class="card"><b>' + (Math.round(avg * 10) / 10) + ' / ' + N + '</b><span>' + t('average') + ' (' + t('firstScore') + ')</span></div></div>' +
         '<h2 class="sec-title">🔴 ' + t('liveTitle') + '</h2><p class="small muted">' + t('mobileShotNote') + '</p><div id="live" class="card tbl-wrap"><div class="loading">' + t('loading') + '</div></div>' +

@@ -17,6 +17,11 @@
     quizReveal: ['Công bố đáp án & giải thích (để tắt cho tới khi cả lớp làm xong)', 'Show answers & explanations after submitting', '交卷后显示答案与解析', '交卷後顯示答案與解析', '提出後に解答と解説を表示'],
     quizPaste: ['Dán đề vào đây', 'Paste the questions here', '在此贴上题目', '在此貼上題目', 'ここに問題を貼り付け'],
     quizPasteHelp: ['Mỗi phần bắt đầu bằng dòng "一、…" hoặc "# Tên phần", sau đó là đoạn văn. Mỗi câu bắt đầu bằng "Q1 …" hoặc "1. …", các lựa chọn "A …" / "A. …". Có thể thêm dòng "答案：B" và "解析：…" dưới mỗi câu, hoặc một dòng đáp án chung "答案：1A 2D 3C …". Ảnh: dòng "img: https://…". Sau khi phân tích, bấm vào lựa chọn đúng ở phần xem trước.', 'Each part starts with "一、…" or "# Part name", then its passage. Each question starts with "Q1 …" or "1. …", options "A …" / "A. …". Optionally add "Answer: B" and "Explanation: …" under a question, or one key line "Answer: 1A 2D 3C …". Images: a line "img: https://…". After parsing, tap the correct option in the preview.', '每个部分以“一、…”或“# 名称”开头，接着是短文。题目以“Q1 …”或“1. …”开头，选项为“A …”/“A. …”。可在题目下加“答案：B”“解析：…”，或一行总答案“答案：1A 2D 3C …”。图片：“img: https://…”。解析后在预览中点选正确答案。', '每個部分以「一、…」或「# 名稱」開頭，接著是短文。題目以「Q1 …」或「1. …」開頭，選項為「A …」／「A. …」。可在題目下加「答案：B」「解析：…」，或一行總答案「答案：1A 2D 3C …」。圖片：「img: https://…」。解析後在預覽中點選正確答案。', '各パートは「一、…」または「# 名前」で始め、本文を続けます。問題は「Q1 …」か「1. …」、選択肢は「A …」/「A. …」。問題の下に「答案：B」「解析：…」、または「答案：1A 2D 3C …」の一行も可。画像は「img: https://…」。解析後、プレビューで正解をタップ。'],
+    quizImport: ['Tải đề PDF / Word', 'Import PDF / Word', '上传 PDF / Word', '上傳 PDF / Word', 'PDF / Word を読み込む'],
+    quizFound: ['Đã nhận {n} câu hỏi — xem trước ở dưới, bấm vào đáp án đúng nếu đề chưa có đáp án.', 'Found {n} questions — preview below; tap the correct option where the key is missing.', '已识别 {n} 题——请在下方预览，缺答案的题点选正确选项。', '已識別 {n} 題——請在下方預覽，缺答案的題點選正確選項。', '{n} 問を認識しました。下のプレビューで正解をタップしてください。'],
+    quizNone: ['Không nhận ra câu hỏi nào. Mỗi câu cần bắt đầu bằng số (1. / 1、/ (1) / Câu 1) và có ít nhất 2 lựa chọn A, B… Nếu copy từ Word mà số câu và chữ A B C D bị mất (do Word tự đánh số), hãy bấm "Tải đề PDF / Word" để tải thẳng file lên.', 'No questions recognised. Each question must start with a number (1. / 1、/ (1)) and have at least options A and B. If Word auto-numbering was lost when copying, use "Import PDF / Word" instead.', '未识别到题目。题目需以数字开头（1. / 1、/ (1)），且至少有 A、B 两个选项。若从 Word 复制时自动编号丢失，请直接上传文件。', '未識別到題目。題目需以數字開頭（1. / 1、/ (1)），且至少有 A、B 兩個選項。若從 Word 複製時自動編號遺失，請直接上傳檔案。', '問題を認識できません。番号（1.）と選択肢 A・B が必要です。Word の自動番号が消えた場合はファイルを直接読み込んでください。'],
+    quizEmpty: ['Hãy dán đề vào ô trên hoặc bấm "Tải đề PDF / Word".', 'Paste the questions above or use "Import PDF / Word".', '请在上方粘贴题目，或上传 PDF / Word。', '請在上方貼上題目，或上傳 PDF / Word。', '上に問題を貼り付けるか、ファイルを読み込んでください。'],
+    quizNoText: ['File không có chữ đọc được (có thể là ảnh scan). Hãy dùng file Word hoặc PDF có chữ.', 'No readable text (maybe a scanned image).', '文件中没有可读文字（可能是扫描图片）。', '檔案中沒有可讀文字（可能是掃描圖片）。', '読み取れる文字がありません（スキャン画像の可能性）。'],
     quizParse: ['Phân tích đề', 'Parse', '解析题目', '解析題目', '解析'],
     quizPreview: ['Xem trước — bấm vào đáp án đúng', 'Preview — tap the correct answer', '预览——点选正确答案', '預覽——點選正確答案', 'プレビュー — 正解をタップ'],
     quizNoAns: ['câu chưa chọn đáp án', 'questions without an answer', '题未设定答案', '題未設定答案', '問に正解が未設定'],
@@ -114,7 +119,27 @@
   const IMG_RE = /^(?:img|image|ảnh|hình|圖片|图片|圖)\s*[:：]\s*(https?:\/\/\S+|[\w./-]+\.(?:png|jpe?g|gif|webp|svg))$/i;
   const SKIP_RE = /^原題號/;
 
+  /* Clean up text that comes from Word/PDF or a phone paste: full-width brackets, "(1)" numbering,
+     a number alone on its line, and several options on one line ("A. 會 B. 要 C. 想 D. 能"). */
+  function normalize(text) {
+    const raw = String(text || '').replace(/\r/g, '').replace(/[\u00a0\u3000\t]/g, ' ').replace(/（/g, '(').replace(/）/g, ')').replace(/[Ａ-Ｈ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).split('\n').map((l) => l.trim()).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < raw.length; i++) {
+      let l = raw[i].replace(/^\((\d{1,3})\)\s*/, '$1. ').replace(/^(\d{1,3})\s*[)）]\s*/, '$1. ');
+      if (/^(?:Q|Câu|Question)?\s*\d{1,3}\s*[.、:：]?$/i.test(l) && raw[i + 1]) { l = l.replace(/[.、:：]?$/, '. ') + raw[++i]; }
+      // split inline options: need A then B (then C, D…) markers in order
+      const re = /(^|\s|[^A-Za-z])(\(([A-H])\)|([A-H])[.．、:：)])\s*/g; let m; const marks = [];
+      while ((m = re.exec(l))) { const letter = m[3] || m[4]; const want = 'ABCDEFGH'[marks.length]; if (letter === want) marks.push(m.index + m[1].length); }
+      if (marks.length >= 2) {
+        const head = l.slice(0, marks[0]).trim(); if (head) out.push(head);
+        marks.forEach((p, k) => out.push(l.slice(p, marks[k + 1] != null ? marks[k + 1] : l.length).trim()));
+      } else out.push(l);
+    }
+    return out.join('\n');
+  }
+
   function parse(text) {
+    text = normalize(text);
     const secs = []; let sec = null, q = null, pendLetter = null; const globalKey = {};
     const newSec = (title) => { sec = { title: title || '', passage: [], img: '', qs: [] }; secs.push(sec); q = null; pendLetter = null; };
     const lines = String(text || '').replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
@@ -223,10 +248,26 @@
       '<label class="lbl">' + t('idPrefix') + '</label><input class="input" id="qzPrefix" maxlength="20" value="' + esc(quiz && quiz.idPrefix != null ? quiz.idPrefix : 'S411') + '">' +
       '<details' + (quiz ? '' : ' open') + '><summary class="lbl">✍️ ' + t('quizPaste') + '</summary><p class="small muted">' + t('quizPasteHelp') + '</p>' +
       '<textarea class="input qz-src" id="qzSrc" rows="14">' + esc(quiz ? toText(quiz, key) : '') + '</textarea>' +
-      '<div class="row wrap qz-gap"><button class="btn blue" id="qzParse">🔍 ' + t('quizParse') + '</button></div></details><p class="muted small" id="qzInfo"></p></div>' +
+      '<div class="row wrap qz-gap"><button class="btn blue" id="qzParse">🔍 ' + t('quizParse') + '</button><label class="btn ghost qz-file">📄 ' + t('quizImport') + '<input type="file" id="qzFile" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label></div></details><p class="small" id="qzInfo"></p></div>' +
       '<h2 class="sec-title">' + t('quizPreview') + '</h2><div id="qzPrev"></div>' +
       '<div class="row wrap qz-gap"><button class="btn green" id="qzSave">💾 ' + t('save') + '</button>' + (quiz ? '<button class="btn red" id="qzDel">' + t('delete') + '</button>' : '') + '</div>';
-    const info = () => { const all = flat(sections); const miss = all.filter((x) => x.ans < 0).length; $('#qzInfo').textContent = sections.length + ' / ' + all.length + ' ' + t('questionsN') + (miss ? ' · ⚠️ ' + miss + ' ' + t('quizNoAns') : ' ✓'); };
+    const info = () => {
+      const all = flat(sections); const miss = all.filter((x) => x.ans < 0).length; const el = $('#qzInfo');
+      if (!all.length) { el.className = 'small muted'; el.textContent = ''; return; }
+      el.className = 'small ' + (miss ? 'qz-warn' : 'qz-ok');
+      el.textContent = '✓ ' + t('quizFound').replace('{n}', all.length) + (miss ? ' · ⚠️ ' + miss + ' ' + t('quizNoAns') : '');
+    };
+    const runParse = () => {
+      const old = {}; flat(sections).forEach((x) => { old[x.no + '|' + x.q] = x; });
+      sections = parse($('#qzSrc').value);
+      sections.forEach((s) => s.qs.forEach((x) => { const ol = old[x.no + '|' + x.q]; if (ol) { if (x.ans < 0 && ol.opts.length === x.opts.length) x.ans = ol.ans; if (!x.exp) x.exp = ol.exp; } }));
+      prev();
+      if (!flat(sections).length) {
+        const el = $('#qzInfo'); el.className = 'small qz-bad';
+        el.innerHTML = '⚠️ ' + ($('#qzSrc').value.trim() ? t('quizNone') : t('quizEmpty'));
+        HA.ui.toast(t('quizNone').split('.')[0], 'bad');
+      } else { HA.ui.toast(t('quizFound').replace('{n}', flat(sections).length), 'good'); const pv = $('#qzPrev'); if (pv) pv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    };
     const prev = () => {
       const qz = { script: isTrad(JSON.stringify(sections)) ? 't' : 's' };
       $('#qzPrev').innerHTML = sections.map((s, si) => '<div class="card qz-sec"><h3>' + esc(s.title) + '</h3>' + (s.img ? '<img class="qz-img" src="' + esc(s.img) + '" alt="">' : '') +
@@ -240,12 +281,7 @@
     view().onclick = async (e) => {
       const set = e.target.closest('[data-set]');
       if (set) { const [si, qi, k] = set.dataset.set.split(',').map(Number); sections[si].qs[qi].ans = k; prev(); return; }
-      if (e.target.id === 'qzParse') {
-        const old = {}; flat(sections).forEach((x) => { old[x.no + '|' + x.q] = x; });
-        sections = parse($('#qzSrc').value);
-        sections.forEach((s) => s.qs.forEach((x) => { const ol = old[x.no + '|' + x.q]; if (ol) { if (x.ans < 0 && ol.opts.length === x.opts.length) x.ans = ol.ans; if (!x.exp) x.exp = ol.exp; } }));
-        prev(); return;
-      }
+      if (e.target.id === 'qzParse') { runParse(); return; }
       if (e.target.id === 'qzSave') {
         const title = $('#qzTitle').value.trim();
         if (!title) { HA.ui.toast(t('quizTitle') + ' ✗', 'bad'); return; }
@@ -268,12 +304,102 @@
       }
       if (e.target.id === 'qzDel' && (await HA.ui.confirm(t('confirmDelete')))) { try { await o.del(); } catch (err) { HA.ui.toast(err.message, 'bad'); } }
     };
+    $('#qzFile').onchange = async (e) => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const el = $('#qzInfo'); el.className = 'small muted'; el.textContent = '⏳ ' + t('loading') + ' ' + f.name;
+      try {
+        const txt = await HA.quiz.fileText(f);
+        if (!txt.trim()) throw new Error(t('quizNoText'));
+        $('#qzSrc').value = txt;
+        if (!$('#qzTitle').value.trim()) $('#qzTitle').value = f.name.replace(/\.[^.]+$/, '');
+        runParse();
+      } catch (err) { el.className = 'small qz-bad'; el.textContent = '⚠️ ' + err.message; }
+    };
     view().oninput = (e) => {
       const x = e.target.dataset.exp; if (!x) return;
       const [si, qi] = x.split(',').map(Number); sections[si].qs[qi].exp = e.target.value;
     };
   }
   HA.quiz.editor = editor;
+
+  /* Text from an uploaded exam file. Word: paragraphs in order, with Word's automatic numbering
+     (1. 2. … / A. B. …) rebuilt from numbering.xml, because it is not stored as text. PDF: text lines. */
+  const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  const loadScript = (src, name) => (window[name] ? Promise.resolve(window[name]) : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(window[name]); s.onerror = () => rej(new Error('Không tải được thư viện đọc file, kiểm tra mạng.')); document.head.appendChild(s); }));
+  async function docxText(buf) {
+    const JSZip = await loadScript(CDN + 'jszip/3.10.1/jszip.min.js', 'JSZip');
+    const zip = await JSZip.loadAsync(buf);
+    const docXml = await zip.file('word/document.xml').async('string');
+    const numF = zip.file('word/numbering.xml');
+    const P = new DOMParser();
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const fmt = {};   // numId -> ilvl -> {fmt, text, start}
+    if (numF) {
+      const nx = P.parseFromString(await numF.async('string'), 'application/xml');
+      const abs = {};
+      [...nx.getElementsByTagNameNS(W, 'abstractNum')].forEach((a) => {
+        const lv = {}; [...a.getElementsByTagNameNS(W, 'lvl')].forEach((l) => {
+          const g = (tag) => { const e = l.getElementsByTagNameNS(W, tag)[0]; return e ? e.getAttributeNS(W, 'val') || e.getAttribute('w:val') : ''; };
+          lv[l.getAttributeNS(W, 'ilvl') || l.getAttribute('w:ilvl')] = { fmt: g('numFmt'), text: g('lvlText'), start: +(g('start') || 1) };
+        });
+        abs[a.getAttributeNS(W, 'abstractNumId') || a.getAttribute('w:abstractNumId')] = lv;
+      });
+      [...nx.getElementsByTagNameNS(W, 'num')].forEach((n) => { const ai = n.getElementsByTagNameNS(W, 'abstractNumId')[0]; fmt[n.getAttributeNS(W, 'numId') || n.getAttribute('w:numId')] = abs[ai.getAttributeNS(W, 'val') || ai.getAttribute('w:val')] || {}; });
+    }
+    const styleNum = {};   // list numbering can also come from the paragraph style
+    const stF = zip.file('word/styles.xml');
+    if (stF) {
+      const sx = P.parseFromString(await stF.async('string'), 'application/xml');
+      [...sx.getElementsByTagNameNS(W, 'style')].forEach((st) => { const np = st.getElementsByTagNameNS(W, 'numPr')[0]; if (!np) return; const g = (tag) => { const e = np.getElementsByTagNameNS(W, tag)[0]; return e ? e.getAttributeNS(W, 'val') || e.getAttribute('w:val') : null; }; styleNum[st.getAttributeNS(W, 'styleId') || st.getAttribute('w:styleId')] = { id: g('numId'), lv: g('ilvl') || '0' }; });
+    }
+    const dx = P.parseFromString(docXml, 'application/xml');
+    const cnt = {}; const lines = [];
+    const label = (f, n) => f === 'decimal' || f === 'decimalZero' ? String(n) : f === 'upperLetter' ? 'ABCDEFGHIJ'[(n - 1) % 10] : f === 'lowerLetter' ? 'abcdefghij'[(n - 1) % 10].toUpperCase() : f === 'upperRoman' || f === 'lowerRoman' ? ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n - 1] || n : f === 'taiwaneseCountingThousand' || f === 'chineseCounting' || f === 'ideographTraditional' ? '一二三四五六七八九十'[n - 1] || n : '';
+    [...dx.getElementsByTagNameNS(W, 'p')].forEach((p) => {
+      let txt = '';
+      p.querySelectorAll('*').forEach((e) => { if (e.namespaceURI !== W) return; if (e.localName === 't') txt += e.textContent; else if (e.localName === 'tab') txt += ' '; else if (e.localName === 'br') txt += '\n'; });
+      const np = p.getElementsByTagNameNS(W, 'numPr')[0];
+      const ps = p.getElementsByTagNameNS(W, 'pStyle')[0]; const sn = ps ? styleNum[ps.getAttributeNS(W, 'val') || ps.getAttribute('w:val')] : null;
+      if (np || sn) {
+        const g = (tag) => { const e = np && np.getElementsByTagNameNS(W, tag)[0]; return e ? e.getAttributeNS(W, 'val') || e.getAttribute('w:val') : null; };
+        const id = g('numId') || (sn && sn.id) || '0', lv = g('ilvl') || (sn && sn.lv) || '0', L0 = (fmt[id] || {})[lv];
+        if (L0 && id !== '0') {
+          const k = id + ':' + lv; cnt[k] = (cnt[k] || L0.start - 1) + 1;
+          Object.keys(cnt).forEach((c) => { const [ci, cl] = c.split(':'); if (ci === id && +cl > +lv) delete cnt[c]; });
+          const lab = label(L0.fmt, cnt[k]);
+          if (lab) txt = (L0.text || '%1.').replace(/%\d/, lab) + ' ' + txt;
+        }
+      }
+      if (txt.trim()) lines.push(txt.trim());
+    });
+    return lines.join('\n');
+  }
+  async function pdfText(buf) {
+    const lib = await loadScript(CDN + 'pdf.js/3.11.174/pdf.min.js', 'pdfjsLib');
+    lib.GlobalWorkerOptions.workerSrc = CDN + 'pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise; const out = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const items = (await (await pdf.getPage(i)).getTextContent()).items; let line = '', y = null;
+      items.forEach((it) => {
+        const yy = Math.round(it.transform[5]);
+        if (y !== null && Math.abs(yy - y) > 3 && line.trim()) { out.push(line.trim()); line = ''; }
+        line += it.str; y = yy;
+        if (it.hasEOL) { if (line.trim()) out.push(line.trim()); line = ''; }
+      });
+      if (line.trim()) out.push(line.trim());
+    }
+    // page headers/footers that repeat on every page are noise
+    return out.filter((l) => !/^\d+\s*\/\s*\d+$/.test(l)).join('\n');
+  }
+  HA.quiz.fileText = async function (f) {
+    if (f.size > 20 * 1048576) throw new Error('> 20 MB');
+    const buf = await f.arrayBuffer();
+    if (/\.docx$/i.test(f.name)) return docxText(buf);
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') return pdfText(buf);
+    if (/\.doc$/i.test(f.name)) throw new Error('File .doc (Word cũ): hãy mở bằng Word và "Lưu thành" .docx hoặc PDF rồi tải lại.');
+    throw new Error('Chỉ nhận PDF hoặc Word (.docx).');
+  };
+  HA.quiz.normalize = normalize;
 
   HA.route(/^\/class\/([^/]+)\/quiz-edit\/([^/]+)$/, async function (cid, qid) {
     if (!S.user) { view().innerHTML = '<div class="empty card">🔐 ' + t('needLogin') + '</div>'; return; }

@@ -107,6 +107,7 @@
     const e = list[0] || {};
     return { w, p: py || (cur && cur.p) || (e.p ? HA.zh.pinyinNumToMarks(e.p) : HA.zh.pinyinOf(w)), vi: (cur && cur.vi) || e.vi || '', en: (cur && cur.en) || e.en || '' };
   };
+  ui.cardClick = function (e) { return onTipClick(e); };
   function onTipClick(e) {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const w = b.dataset.w;

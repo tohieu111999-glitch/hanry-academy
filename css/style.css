@@ -1245,3 +1245,4 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 }
 @keyframes tcFade { from { opacity: 0; transform: translateY(12px); } }
 @media (max-width: 700px) { .tc-tabs { width: 100%; } .tc-tab { flex: 1; padding: 7px 6px; font-size: .78rem; white-space: nowrap; } }
+.sc-word { position: relative; animation: tcFade .25s ease; } .sc-word .sc-x { position: absolute; top: 10px; right: 10px; z-index: 1; } .sc-word .wc-head { padding-right: 40px; }

@@ -165,3 +165,13 @@
     if (b.id === 'installBtn') HA.install();
   });
 })();
+
+/* Links inside the app always open in the same tab: a held Ctrl/Shift key or a middle click
+   (common with remote-desktop apps and some tablets) would otherwise open a new tab for every page. */
+(function () {
+  const inner = (e) => { const a = e.target.closest && e.target.closest('a[href^="#"]'); return a && !a.target ? a : null; };
+  const stay = (e, a) => { e.preventDefault(); e.stopPropagation(); if (location.hash !== a.getAttribute('href')) location.hash = a.getAttribute('href'); };
+  document.addEventListener('click', (e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) return; const a = inner(e); if (a) stay(e, a); }, true);
+  document.addEventListener('auxclick', (e) => { if (e.button !== 1) return; const a = inner(e); if (a) stay(e, a); }, true);
+  document.addEventListener('mousedown', (e) => { if (e.button === 1 && inner(e)) e.preventDefault(); }, true);
+})();

@@ -16,7 +16,7 @@
     quizOpen: ['Mở cho học viên làm bài', 'Open for students', '开放作答', '開放作答', '受験を開放'],
     quizReveal: ['Công bố đáp án & giải thích (để tắt cho tới khi cả lớp làm xong)', 'Show answers & explanations after submitting', '交卷后显示答案与解析', '交卷後顯示答案與解析', '提出後に解答と解説を表示'],
     quizPaste: ['Dán đề vào đây', 'Paste the questions here', '在此贴上题目', '在此貼上題目', 'ここに問題を貼り付け'],
-    quizPasteHelp: ['Mỗi phần bắt đầu bằng dòng "一、…" hoặc "# Tên phần", sau đó là đoạn văn. Mỗi câu bắt đầu bằng "Q1 …" hoặc "1. …", các lựa chọn "A …" / "A. …". Có thể thêm dòng "答案：B" và "解析：…" dưới mỗi câu, hoặc một dòng đáp án chung "答案：1A 2D 3C …". Ảnh: dòng "img: https://…". Sau khi phân tích, bấm vào lựa chọn đúng ở phần xem trước.', 'Each part starts with "一、…" or "# Part name", then its passage. Each question starts with "Q1 …" or "1. …", options "A …" / "A. …". Optionally add "Answer: B" and "Explanation: …" under a question, or one key line "Answer: 1A 2D 3C …". Images: a line "img: https://…". After parsing, tap the correct option in the preview.', '每个部分以“一、…”或“# 名称”开头，接着是短文。题目以“Q1 …”或“1. …”开头，选项为“A …”/“A. …”。可在题目下加“答案：B”“解析：…”，或一行总答案“答案：1A 2D 3C …”。图片：“img: https://…”。解析后在预览中点选正确答案。', '每個部分以「一、…」或「# 名稱」開頭，接著是短文。題目以「Q1 …」或「1. …」開頭，選項為「A …」／「A. …」。可在題目下加「答案：B」「解析：…」，或一行總答案「答案：1A 2D 3C …」。圖片：「img: https://…」。解析後在預覽中點選正確答案。', '各パートは「一、…」または「# 名前」で始め、本文を続けます。問題は「Q1 …」か「1. …」、選択肢は「A …」/「A. …」。問題の下に「答案：B」「解析：…」、または「答案：1A 2D 3C …」の一行も可。画像は「img: https://…」。解析後、プレビューで正解をタップ。'],
+    quizPasteHelp: ['Mỗi phần bắt đầu bằng dòng "第一部分 …", "第一大題 …", "一、…", "壹、…" hoặc "# Tên phần", sau đó là đoạn văn. Mỗi câu bắt đầu bằng "第一題 …", "1. …", "(1) …" hoặc "Q1 …", các lựa chọn "A …" / "A. …". Có thể thêm dòng "答案：B" và "解析：…" dưới mỗi câu, hoặc một dòng đáp án chung "答案：1A 2D 3C …". Ảnh: dòng "img: https://…". Sau khi phân tích, bấm vào lựa chọn đúng ở phần xem trước.', 'Each part starts with "一、…" or "# Part name", then its passage. Each question starts with "Q1 …" or "1. …", options "A …" / "A. …". Optionally add "Answer: B" and "Explanation: …" under a question, or one key line "Answer: 1A 2D 3C …". Images: a line "img: https://…". After parsing, tap the correct option in the preview.', '每个部分以“一、…”或“# 名称”开头，接着是短文。题目以“Q1 …”或“1. …”开头，选项为“A …”/“A. …”。可在题目下加“答案：B”“解析：…”，或一行总答案“答案：1A 2D 3C …”。图片：“img: https://…”。解析后在预览中点选正确答案。', '每個部分以「一、…」或「# 名稱」開頭，接著是短文。題目以「Q1 …」或「1. …」開頭，選項為「A …」／「A. …」。可在題目下加「答案：B」「解析：…」，或一行總答案「答案：1A 2D 3C …」。圖片：「img: https://…」。解析後在預覽中點選正確答案。', '各パートは「一、…」または「# 名前」で始め、本文を続けます。問題は「Q1 …」か「1. …」、選択肢は「A …」/「A. …」。問題の下に「答案：B」「解析：…」、または「答案：1A 2D 3C …」の一行も可。画像は「img: https://…」。解析後、プレビューで正解をタップ。'],
     quizImport: ['Tải đề PDF / Word', 'Import PDF / Word', '上传 PDF / Word', '上傳 PDF / Word', 'PDF / Word を読み込む'],
     quizFound: ['Đã nhận {n} câu hỏi — xem trước ở dưới, bấm vào đáp án đúng nếu đề chưa có đáp án.', 'Found {n} questions — preview below; tap the correct option where the key is missing.', '已识别 {n} 题——请在下方预览，缺答案的题点选正确选项。', '已識別 {n} 題——請在下方預覽，缺答案的題點選正確選項。', '{n} 問を認識しました。下のプレビューで正解をタップしてください。'],
     quizNone: ['Không nhận ra câu hỏi nào. Mỗi câu cần bắt đầu bằng số (1. / 1、/ (1) / Câu 1) và có ít nhất 2 lựa chọn A, B… Nếu copy từ Word mà số câu và chữ A B C D bị mất (do Word tự đánh số), hãy bấm "Tải đề PDF / Word" để tải thẳng file lên.', 'No questions recognised. Each question must start with a number (1. / 1、/ (1)) and have at least options A and B. If Word auto-numbering was lost when copying, use "Import PDF / Word" instead.', '未识别到题目。题目需以数字开头（1. / 1、/ (1)），且至少有 A、B 两个选项。若从 Word 复制时自动编号丢失，请直接上传文件。', '未識別到題目。題目需以數字開頭（1. / 1、/ (1)），且至少有 A、B 兩個選項。若從 Word 複製時自動編號遺失，請直接上傳檔案。', '問題を認識できません。番号（1.）と選択肢 A・B が必要です。Word の自動番号が消えた場合はファイルを直接読み込んでください。'],
@@ -124,8 +124,21 @@
   function normalize(text) {
     const raw = String(text || '').replace(/\r/g, '').replace(/[\u00a0\u3000\t]/g, ' ').replace(/（/g, '(').replace(/）/g, ')').replace(/[Ａ-Ｈ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).split('\n').map((l) => l.trim()).filter(Boolean);
     const out = [];
+    const CN = '零一二三四五六七八九';
+    const cnNum = (x) => { if (/^\d+$/.test(x)) return +x; x = x.replace(/兩/g, '二').replace(/〇/g, '零'); if (x === '十') return 10; const m = x.match(/^([一二三四五六七八九])?十([一二三四五六七八九])?$/); if (m) return (m[1] ? CN.indexOf(m[1]) : 1) * 10 + (m[2] ? CN.indexOf(m[2]) : 0); const h = x.match(/^([一二三四五六七八九])百(?:零)?(.*)$/); if (h) return CN.indexOf(h[1]) * 100 + (h[2] ? cnNum(h[2]) || 0 : 0); return x.length === 1 ? CN.indexOf(x) : NaN; };
+    const N = '([0-9]{1,3}|[一二三四五六七八九十百零〇兩]{1,5})';
+    const SEC_CN = new RegExp('^(第\\s*' + N + '\\s*(?:大題|部分|部份|節|單元|单元|回|章|課|课|篇|题组|題組)\\s*[：:、.．]?.*|[壹貳參叁肆伍陸柒捌玖拾]+\\s*[、.．:：].*|[甲乙丙丁戊己庚辛]\\s*[、.．:：].*|【.+】.*|〔.+〕.*|(?:PART|Part|Phần|PHẦN|Section)\\s*[0-9IVX]+.*)$');
+    const Q_CN = new RegExp('^(?:第\\s*' + N + '\\s*[題题](?:目)?|[題题]\\s*' + N + '|[題题]目\\s*' + N + ')\\s*[：:、.．)）]?\\s*(.*)$');
     for (let i = 0; i < raw.length; i++) {
-      let l = raw[i].replace(/^\((\d{1,3})\)\s*/, '$1. ').replace(/^(\d{1,3})\s*[)）]\s*/, '$1. ');
+      let l = raw[i];
+      if (SEC_CN.test(l)) { out.push('# ' + l); continue; }
+      let qm = l.match(Q_CN);
+      if (qm) {
+        const n = cnNum(qm[1] || qm[2] || qm[3]); let rest = qm[4] || '';
+        if (!rest && raw[i + 1]) rest = raw[++i];
+        l = (isNaN(n) ? '' : n + '. ') + rest;
+      }
+      l = l.replace(/^\((\d{1,3})\)\s*/, '$1. ').replace(/^(\d{1,3})\s*[)）]\s*/, '$1. ');
       if (/^(?:Q|Câu|Question)?\s*\d{1,3}\s*[.、:：]?$/i.test(l) && raw[i + 1]) { l = l.replace(/[.、:：]?$/, '. ') + raw[++i]; }
       // split inline options: need A then B (then C, D…) markers in order
       const re = /(^|\s|[^A-Za-z])(\(([A-H])\)|([A-H])[.．、:：)])\s*/g; let m; const marks = [];

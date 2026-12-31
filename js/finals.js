@@ -18,7 +18,7 @@
     fnLocked: ['Chưa mở khoá — liên hệ thầy cô hoặc Hanry Academy để được mở.', 'Locked — ask your teacher or Hanry Academy to unlock it.', '未解锁——请联系老师或 Hanry Academy。', '未解鎖——請聯繫老師或 Hanry Academy。', '未解放 — 先生または Hanry Academy に連絡してください。'],
     fnOpen: ['Mở tài liệu', 'Open', '打开', '打開', '開く'],
     fnEmpty: ['Chưa có tài liệu nào.', 'No documents yet.', '暂无资料。', '暫無資料。', '資料はまだありません。'],
-    fnUpload: ['Tải tài liệu PDF lên', 'Upload a PDF', '上传 PDF', '上傳 PDF', 'PDF をアップロード'],
+    fnUpload: ['Tải tài liệu lên (PDF hoặc bài ôn tập .json)', 'Upload (PDF or lesson .json)', '上传（PDF 或课程 .json）', '上傳（PDF 或課程 .json）', 'アップロード（PDF / .json）'],
     fnTitle: ['Tên tài liệu', 'Title', '标题', '標題', 'タイトル'],
     fnDesc: ['Mô tả ngắn (tuỳ chọn)', 'Short description (optional)', '简介（可选）', '簡介（可選）', '説明（任意）'],
     fnUploading: ['Đang tải lên', 'Uploading', '上传中', '上傳中', 'アップロード中'],
@@ -31,6 +31,8 @@
     fnLoading: ['Đang tải tài liệu', 'Loading document', '正在加载资料', '正在載入資料', '資料を読み込み中'],
     fnPage: ['Trang', 'Page', '页', '頁', 'ページ'],
     fnResume: ['Đọc tiếp trang', 'Continue at page', '继续阅读第', '繼續閱讀第', '続きから'],
+    fnLessonKind: ['Bài ôn tập tương tác', 'Interactive review', '互动复习', '互動複習', 'インタラクティブ復習'],
+    fnBadLesson: ['Chỉ nhận file PDF hoặc file bài ôn tập Hanry (.json).', 'Only PDF or Hanry lesson (.json) files.', '仅支持 PDF 或 Hanry 课程文件（.json）。', '僅支援 PDF 或 Hanry 課程檔（.json）。', 'PDF または Hanry 教材（.json）のみ。'],
     fnTooBig: ['File quá lớn (tối đa 15 MB).', 'File too large (max 15 MB).', '文件过大（最多 15 MB）。', '檔案過大（最多 15 MB）。', 'ファイルが大きすぎます（最大 15 MB）。'],
   });
 
@@ -65,7 +67,7 @@
       const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
       const parts = []; for (let i = 0; i < b64.length; i += CHUNK) parts.push(b64.slice(i, i + CHUNK));
       const id = 'f-' + Date.now().toString(36);
-      const doc = { title: meta.title, desc: meta.desc || '', size: file.size, parts: parts.length, created: Date.now() };
+      const doc = { title: meta.title, desc: meta.desc || '', size: file.size, parts: parts.length, created: Date.now(), kind: meta.kind || 'pdf' };
       const s = fb();
       if (!s) { mem.docs[id] = Object.assign({ id }, doc); mem.parts[id] = parts; onProg && onProg(1); return id; }
       for (let i = 0; i < parts.length; i++) { await s.collection('finals').doc(id).collection('parts').doc(String(i)).set({ d: parts[i] }); onProg && onProg((i + 1) / parts.length); }
@@ -107,12 +109,12 @@
     try { docs = await F.list(); } catch (e) { HA.ui.toast(e.message, 'bad'); }
     const open = await Promise.all(docs.map((d) => F.canOpen(d.id)));
     view().innerHTML = '<div class="page-head"><div><h1>' + t('navFinals') + '</h1><p class="muted">' + t('fnIntro') + '</p></div></div>' +
-      (admin ? '<form class="card fn-up" id="fnUp"><h3>' + HA.icon('up') + ' ' + t('fnUpload') + '</h3><div class="grid2"><input class="input" name="title" required maxlength="160" placeholder="' + t('fnTitle') + '"><input class="input" name="desc" maxlength="300" placeholder="' + t('fnDesc') + '"></div><div class="row gap wrap mt"><input type="file" name="file" accept="application/pdf" required><button class="btn blue">' + t('fnUpload') + '</button></div><div class="fn-prog" hidden><i></i></div></form>' : '') +
+      (admin ? '<form class="card fn-up" id="fnUp"><h3>' + HA.icon('up') + ' ' + t('fnUpload') + '</h3><div class="grid2"><input class="input" name="title" maxlength="160" placeholder="' + t('fnTitle') + '"><input class="input" name="desc" maxlength="300" placeholder="' + t('fnDesc') + '"></div><div class="row gap wrap mt"><input type="file" name="file" accept="application/pdf,.json,application/json" required><button class="btn blue">' + t('fnUpload') + '</button></div><div class="fn-prog" hidden><i></i></div></form>' : '') +
       '<div class="fn-list">' + (docs.length ? docs.map((d, i) => {
         const pg = (S.data.finalsPage || {})[d.id];
-        return '<div class="card fn-item st"><div class="fn-ic">' + HA.icon(open[i] ? 'doc' : 'lock') + '</div><div class="fn-main"><h3>' + esc(d.title) + '</h3>' + (d.desc ? '<p class="muted small">' + esc(d.desc) + '</p>' : '') + '<p class="tiny muted">PDF · ' + mb(d.size || 0) + '</p>' +
+        return '<div class="card fn-item st"><div class="fn-ic">' + HA.icon(open[i] ? 'doc' : 'lock') + '</div><div class="fn-main"><h3>' + esc(d.title) + '</h3>' + (d.desc ? '<p class="muted small">' + esc(d.desc) + '</p>' : '') + '<p class="tiny muted">' + (d.kind === 'lesson' ? t('fnLessonKind') : 'PDF · ' + mb(d.size || 0)) + '</p>' +
           (open[i] ? '' : '<p class="small fn-lock">' + t('fnLocked') + '</p>') + '</div><div class="fn-act">' +
-          (open[i] ? '<a class="btn blue" href="#/finals/' + esc(d.id) + '">' + (pg > 1 ? t('fnResume') + ' ' + pg : t('fnOpen')) + '</a>' : '') +
+          (open[i] ? '<a class="btn blue" href="#/finals/' + esc(d.id) + '">' + (d.kind === 'lesson' ? (HA.lessonProgress ? HA.lessonProgress(d.id) : t('fnOpen')) : pg > 1 ? t('fnResume') + ' ' + pg : t('fnOpen')) + '</a>' : '') +
           (admin ? '<button class="btn ghost sm" data-acc="' + esc(d.id) + '">' + HA.icon('key') + ' ' + t('fnAccess') + '</button><button class="icon-btn" data-del="' + esc(d.id) + '" title="' + t('delete') + '">' + HA.icon('trash') + '</button>' : '') +
           '</div></div>';
       }).join('') : '<div class="card empty">' + t('fnEmpty') + '</div>') + '</div>';
@@ -123,7 +125,14 @@
       if (f.size > 15 * 1048576) return HA.ui.toast(t('fnTooBig'), 'bad');
       const bar = up.querySelector('.fn-prog'); bar.hidden = false; up.querySelector('button').disabled = true;
       try {
-        await F.upload({ title: up.title.value.trim(), desc: up.desc.value.trim() }, f, (p) => (bar.firstChild.style.width = Math.round(p * 100) + '%'));
+        const meta = { title: up.title.value.trim(), desc: up.desc.value.trim(), kind: 'pdf' };
+        if (/\.json$/i.test(f.name) || f.type === 'application/json') {
+          let L; try { L = JSON.parse(await f.text()); } catch (er) { throw new Error('JSON ✗'); }
+          if (!L || L.type !== 'hanry-lesson' || !Array.isArray(L.sections)) throw new Error(t('fnBadLesson'));
+          meta.kind = 'lesson'; meta.title = meta.title || L.title || f.name; meta.desc = meta.desc || L.subtitle || '';
+        } else if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) throw new Error(t('fnBadLesson'));
+        meta.title = meta.title || f.name.replace(/\.[^.]+$/, '');
+        await F.upload(meta, f, (p) => (bar.firstChild.style.width = Math.round(p * 100) + '%'));
         HA.ui.toast(t('fnUpload') + ' ✓', 'good'); HA.dispatch(true);
       } catch (err) { HA.ui.toast(err.message, 'bad'); up.querySelector('button').disabled = false; bar.hidden = true; }
     };
@@ -187,6 +196,10 @@
     view().innerHTML = '<div class="loading"></div>';
     const d = (await F.list().catch(() => [])).find((x) => x.id === id);
     if (!d || !(await F.canOpen(id))) { view().innerHTML = '<div class="card empty"><p>' + HA.icon('lock') + ' ' + t('fnLocked') + '</p><a class="btn ghost" href="#/finals">← ' + t('navFinals') + '</a></div>'; return; }
+    if (d.kind === 'lesson') {
+      if (!cache[id]) { try { cache[id] = JSON.parse(new TextDecoder().decode(await F.load(id, d.parts))); } catch (e) { view().innerHTML = '<div class="card empty bad">' + esc(e.message) + '</div>'; return; } }
+      return HA.renderLesson(id, d, cache[id]);
+    }
     view().innerHTML = '<div class="pdf-bar"><a class="icon-btn" href="#/finals">' + HA.icon('back') + '</a><b class="pdf-t">' + esc(d.title) + '</b><span class="pdf-pg"><input id="pgIn" type="number" min="1" value="1"> / <span id="pgN">…</span></span><button class="icon-btn" id="zOut">−</button><button class="icon-btn" id="zIn">+</button></div>' +
       '<div class="pdf-load card"><p>' + t('fnLoading') + '…</p><div class="fn-prog"><i id="ldBar"></i></div></div><div class="pdf-pages" id="pdfPages"></div>';
     let pdf;

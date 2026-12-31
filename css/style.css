@@ -1176,3 +1176,7 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 @media (max-width: 640px) { .ls-opts { grid-template-columns: 1fr; } .ls-bar { grid-template-columns: 84px 1fr 38px 48px; font-size: .8rem; } .ls-sec-head h2 { font-size: 1.2rem; } .ls-terms { grid-template-columns: 1fr 1fr; } .ls-tw-w { font-size: 1.1rem; } }
 
 .ls-opt { display: block; width: 100%; } @media (max-width: 640px) { .ls-tw-w { font-size: 1.05rem; } }
+/* quiz editor: import + feedback, date fields fit on phones */
+.qz-file { cursor: pointer; } .qz-ok { color: var(--ok, #2f9e44); font-weight: 600; } .qz-warn { color: #e8590c; font-weight: 600; } .qz-bad { color: #e03131; background: rgba(224,49,49,.07); padding: 10px 12px; border-radius: 12px; line-height: 1.55; }
+.qz-times > div { min-width: 0; }
+.qz-times input[type="datetime-local"] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; min-height: 48px; display: block; }

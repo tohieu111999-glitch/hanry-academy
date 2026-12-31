@@ -321,6 +321,25 @@
     scClose: ['Xong', 'Done', '完成', '完成', '完了'],
     scDetail: ['Bài giảng chi tiết (cách đọc, quy tắc, ghép âm)', 'Detailed lessons (tips, rules, combining)', '详细课程（发音要领、规则、拼读）', '詳細課程（發音要領、規則、拼讀）', '詳しいレッスン'],
     scOpen: ['Mở bảng phát âm', 'Open the sound chart', '打开发音表', '打開發音表', '発音表を開く'],
+    scSavedOk: ['Đã lưu phát âm mới', 'Sound saved', '已储存新发音', '已儲存新發音', '保存しました'],
+    scEditBtn: ['Chỉnh phát âm', 'Edit sounds', '编辑发音', '編輯發音', '発音を編集'],
+    scEditOn: ['Đang chỉnh — bấm để thoát', 'Editing — tap to exit', '编辑中——点此退出', '編輯中——點此退出', '編集中'],
+    scEditHint: ['Chạm vào ô cần chỉnh để ghi âm hoặc tải file', 'Tap a tile to record or upload its sound', '点格子录音或上传', '點格子錄音或上傳', 'タイルをタップして録音'],
+    scEditTitle: ['Chỉnh phát âm', 'Edit sound', '编辑发音', '編輯發音', '発音を編集'],
+    scCustom: ['đang dùng bản ghi riêng', 'custom recording', '使用自订录音', '使用自訂錄音', 'カスタム音声'],
+    scDefault: ['đang dùng âm mặc định', 'built-in sound', '使用预设发音', '使用預設發音', '標準音声'],
+    scPlayCur: ['Nghe hiện tại', 'Play current', '播放目前', '播放目前', '現在の音'],
+    scPlayDef: ['Nghe âm mặc định', 'Play built-in', '播放预设', '播放預設', '標準の音'],
+    scRecHint: ['Bấm micro để ghi âm, bấm lần nữa để dừng (tối đa 6 giây)', 'Tap the mic to record, tap again to stop (max 6 s)', '点麦克风录音，再点停止（最长 6 秒）', '點麥克風錄音，再點停止（最長 6 秒）', 'マイクで録音（最大6秒）'],
+    scRecording: ['Đang ghi âm… bấm để dừng', 'Recording… tap to stop', '录音中…点击停止', '錄音中…點擊停止', '録音中…'],
+    scRecDone: ['Đã ghi xong — nghe thử rồi bấm Lưu', 'Recorded — listen, then Save', '录好了——试听后按储存', '錄好了——試聽後按儲存', '録音完了'],
+    scUpload: ['Tải file âm thanh (mp3, m4a, wav)', 'Upload an audio file (mp3, m4a, wav)', '上传音频（mp3、m4a、wav）', '上傳音檔（mp3、m4a、wav）', '音声ファイルをアップロード'],
+    scPlayNew: ['Nghe bản mới', 'Play new', '播放新录音', '播放新錄音', '新しい音'],
+    scReset: ['Dùng lại âm mặc định', 'Use the built-in sound', '恢复预设发音', '恢復預設發音', '標準に戻す'],
+    scResetQ: ['Xoá bản ghi riêng và dùng lại âm mặc định?', 'Remove the custom recording?', '删除自订录音并恢复预设？', '刪除自訂錄音並恢復預設？', 'カスタム音声を削除？'],
+    scResetDone: ['Đã dùng lại âm mặc định', 'Back to the built-in sound', '已恢复预设', '已恢復預設', '標準に戻しました'],
+    scTooBig: ['File quá lớn (tối đa 500 KB)', 'File too large (max 500 KB)', '文件过大（最大 500 KB）', '檔案過大（最大 500 KB）', 'ファイルが大きすぎます'],
+    scNoMic: ['Không mở được micro — hãy cho phép trình duyệt dùng micro', 'Microphone unavailable — allow mic access', '无法使用麦克风', '無法使用麥克風', 'マイクを使えません'],
     scOpenD: ['Thanh điệu, âm đầu, âm cuối — chạm để nghe, luyện nghe chọn âm', 'Tones, initials, finals — tap to hear, then practise', '声调、声母、韵母——点击收听并练习', '聲調、聲母、韻母——點擊收聽並練習', '声調・声母・韻母をタップで再生'],
   });
   const EXTRA = { ê: ['ê', '欸', 'ê', 'Như "ê" tiếng Việt (ít dùng một mình)', 'Like "e" in "bet"'] };
@@ -335,13 +354,36 @@
   const lvOf = (k) => ((S.data.sounds || {})[lvKey(k)] || 0);
   const setLv = (k, d) => { S.data.sounds = S.data.sounds || {}; S.data.sounds[lvKey(k)] = Math.max(0, Math.min(5, lvOf(k) + d)); HA.saveData(); };
   const nameOf = (k) => (k[0] === 't' && /^t\d$/.test(k) ? null : NAME[k] || (k === 'ê' ? 'ㄝ' : null));
+  /* custom recordings set by the admin: soundAudio/{key} = { d: data URL } (Firestore), or localStorage in local mode */
+  const OV = { map: {}, loaded: false };
+  const ovId = (k) => k.replace('ü', 'v').replace('ê', 'ee');
+  const fsdb = () => (HA.api.mode === 'firebase' && window.firebase ? firebase.firestore() : null);
+  async function loadOv() {
+    if (OV.loaded) return OV.map;
+    try {
+      const db = fsdb();
+      if (db) { const q = await db.collection('soundAudio').get(); q.forEach((d) => { OV.map[d.id] = d.data().d; }); }
+      else OV.map = JSON.parse(localStorage.getItem('ha_sound_ov') || '{}');
+    } catch (e) {}
+    OV.loaded = true; return OV.map;
+  }
+  async function saveOv(k, d) {
+    const db = fsdb(), id = ovId(k);
+    if (db) { if (d) await db.collection('soundAudio').doc(id).set({ d, at: Date.now(), by: S.user.email }); else await db.collection('soundAudio').doc(id).delete(); }
+    else { const m = JSON.parse(localStorage.getItem('ha_sound_ov') || '{}'); if (d) m[id] = d; else delete m[id]; localStorage.setItem('ha_sound_ov', JSON.stringify(m)); }
+    if (d) OV.map[id] = d; else delete OV.map[id];
+  }
   function playKey(k) {
+    const ov = OV.map[ovId(k)]; if (ov) { Z.playFile(ov, { rate: 1 }); return; }
+    playDefault(k);
+  }
+  function playDefault(k) {
     if (/^t\d$/.test(k)) { const tn = +k[1]; if (tn < 5) playSyl('ma', tn); else say(['吗']); return; }
     const n = nameOf(k); if (n) say([n]); else say([info(k)[1]]);
   }
   const big = (k) => { if (/^t\d$/.test(k)) { const tn = +k[1]; return mode() === 'zhuyin' ? (tn === 5 ? '˙ㄇㄚ' : 'ㄇㄚ' + ['', 'ˊ', 'ˇ', 'ˋ'][tn - 1]) : (tn === 5 ? 'ma' : toned('ma', tn)); } return mode() === 'zhuyin' ? (ZI_ONLY[k] || NAME[k] || (k === 'ê' ? 'ㄝ' : k)) : k; };
   const small = (k) => { if (/^t\d$/.test(k)) return +k[1] === 5 ? t('scNeutral') : t('scTone') + ' ' + k[1]; return mode() === 'zhuyin' ? (k === 'ê' ? 'ê' : k) : (ZI_ONLY[k] || NAME[k] || ''); };
-  const tile = (k, cls) => k ? '<button class="sc-t ' + (cls || '') + '" data-sk="' + esc(k) + '"><b class="' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><small>' + esc(small(k)) + '</small><i style="--lv:' + (lvOf(k) * 20) + '%"></i></button>' : '<span class="sc-t empty"></span>';
+  const tile = (k, cls) => k ? '<button class="sc-t ' + (cls || '') + (OV.map[ovId(k)] ? ' custom' : '') + '" data-sk="' + esc(k) + '"><b class="' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><small>' + esc(small(k)) + '</small><i style="--lv:' + (lvOf(k) * 20) + '%"></i></button>' : '<span class="sc-t empty"></span>';
   const grid = (rows, cols, id) => '<div class="sc-grid"' + (id ? ' id="' + id + '"' : '') + ' style="--cols:' + cols + '">' + rows.map((r) => r.map((k) => tile(k)).join('')).join('') + '</div>';
   const sec = (title, desc, body) => '<section class="sc-sec"><h2>' + t(title) + '</h2><p class="muted small">' + t(desc) + '</p>' + body + '</section>';
   function chartKeys() {
@@ -350,11 +392,14 @@
     const fin = mode() === 'zhuyin' ? ROWS_ZYB.flat().filter(Boolean).map((z) => ZY2PY[z]).concat(ROWS_ZYC.flat().filter(Boolean)) : ROWS_FIN.flat().filter(Boolean);
     return { tones, ini, fin };
   }
-  HA.route(/^\/learn\/sounds$/, function () {
+  let scEdit = false;
+  HA.route(/^\/learn\/sounds$/, async function () {
+    if (!OV.loaded) { view().innerHTML = '<div class="loading"></div>'; await loadOv(); }
     const zyRows = (rows) => rows.map((r) => r.map((z) => (z ? ZY2PY[z] || z : '')));
     view().innerHTML = '<a class="back" href="#/learn">← ' + t('navLearn') + '</a>' +
       '<div class="sc-head"><div><h1>' + t('scTitle') + '</h1><p class="muted">' + t('scSub') + '</p></div>' +
       '<div class="seg" id="scMode"><button data-v="pinyin" class="' + (mode() === 'pinyin' ? 'on' : '') + '">Pinyin</button><button data-v="zhuyin" class="' + (mode() === 'zhuyin' ? 'on' : '') + '">注音 ㄅㄆㄇ</button></div></div>' +
+      (HA.isAdmin(S.user) ? '<div class="sc-admin"><button class="btn sm ' + (scEdit ? 'orange' : 'ghost') + '" id="scEdit">' + HA.icon('mic') + ' ' + t(scEdit ? 'scEditOn' : 'scEditBtn') + '</button>' + (scEdit ? '<span class="small muted">' + t('scEditHint') + '</span>' : '') + '</div>' : '') +
       '<div class="sc-sticky"><button class="btn sc-go" id="scGo">' + HA.icon('headphones') + ' ' + t('scPractice') + '</button></div>' +
       sec('scTones', 'scTonesD', '<div class="sc-grid" style="--cols:5">' + ['t1', 't2', 't3', 't4', 't5'].map((k) => tile(k, 'tone')).join('') + '</div>') +
       sec('scIni', 'scIniD', grid(ROWS_INI, 4, 'iniGrid')) +
@@ -371,12 +416,52 @@
     };
     view().onclick = (e) => {
       const m = e.target.closest('#scMode button'); if (m) { S.settings.phon = m.dataset.v; HA.saveSettings(); HA.refresh(); return; }
-      const tl = e.target.closest('[data-sk]'); if (tl) { playKey(tl.dataset.sk); show(tl.dataset.sk); return; }
+      if (e.target.closest('#scEdit')) { scEdit = !scEdit; HA.dispatch(true); return; }
+      const tl = e.target.closest('[data-sk]'); if (tl) { if (scEdit) { editSound(tl.dataset.sk); return; } playKey(tl.dataset.sk); show(tl.dataset.sk); return; }
       const ex = e.target.closest('[data-ex]'); if (ex) { say([ex.dataset.ex]); return; }
       if (e.target.closest('[data-close]')) { sheet.hidden = true; HA.ui.$$('.sc-t.on').forEach((x) => x.classList.remove('on')); return; }
       if (e.target.closest('#scGo')) practice();
     };
   });
+  // admin: record from the microphone or upload a file for one tile; "reset" goes back to the built-in sound
+  function editSound(k) {
+    let rec = null, chunks = [], blobUrl = null, newData = null;
+    const has = !!OV.map[ovId(k)];
+    const m = HA.ui.modal('<div class="se"><div class="se-head"><b class="sc-big ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><div><h3>' + t('scEditTitle') + '</h3><p class="small muted">' + esc(small(k)) + ' · ' + t(has ? 'scCustom' : 'scDefault') + '</p></div></div>' +
+      '<div class="se-row"><button class="btn ghost" data-se="cur">' + HA.icon('sound') + ' ' + t('scPlayCur') + '</button>' + (has ? '<button class="btn ghost" data-se="def">' + HA.icon('sound') + ' ' + t('scPlayDef') + '</button>' : '') + '</div>' +
+      '<div class="se-box"><button class="se-mic" data-se="rec">' + HA.icon('mic') + '</button><div class="se-st" id="seSt">' + t('scRecHint') + '</div></div>' +
+      '<label class="btn ghost se-file">' + HA.icon('folder') + ' ' + t('scUpload') + '<input type="file" id="seFile" accept="audio/*" hidden></label>' +
+      '<div class="se-new" id="seNew" hidden><button class="btn ghost" data-se="new">' + HA.icon('play') + ' ' + t('scPlayNew') + '</button><button class="btn green" data-se="save">' + HA.icon('check') + ' ' + t('save') + '</button></div>' +
+      (has ? '<button class="btn sm ghost se-reset" data-se="reset">' + HA.icon('refresh') + ' ' + t('scReset') + '</button>' : '') + '</div>', { cls: 'small' });
+    const st = m.querySelector('#seSt');
+    const ready = (dataUrl, label) => { newData = dataUrl; m.querySelector('#seNew').hidden = false; st.textContent = label; Z.playFile(dataUrl, { rate: 1 }); };
+    const toData = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    m.querySelector('#seFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 500000) return HA.ui.toast(t('scTooBig'), 'bad'); ready(await toData(f), '📁 ' + f.name); };
+    let busy = false;
+    m.onclick = async (e) => {
+      const b = e.target.closest('[data-se]'); if (!b) return;
+      if (busy) return;
+      const a = b.dataset.se;
+      if (a === 'cur') playKey(k);
+      else if (a === 'def') playDefault(k);
+      else if (a === 'new' && newData) Z.playFile(newData, { rate: 1 });
+      else if (a === 'rec') {
+        if (rec && rec.state === 'recording') { rec.stop(); return; }
+        busy = true;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          chunks = []; rec = new MediaRecorder(stream);
+          rec.ondataavailable = (ev) => chunks.push(ev.data);
+          rec.onstop = async () => { stream.getTracks().forEach((x) => x.stop()); b.classList.remove('on'); const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size > 500000) return HA.ui.toast(t('scTooBig'), 'bad'); ready(await toData(blob), '✓ ' + t('scRecDone')); };
+          rec.start(); b.classList.add('on'); st.textContent = '● ' + t('scRecording');
+          setTimeout(() => rec && rec.state === 'recording' && rec.stop(), 6000);
+        } catch (err) { HA.ui.toast(t('scNoMic'), 'bad'); }
+        busy = false;
+      }
+      else if (a === 'save' && newData) { b.disabled = true; try { await saveOv(k, newData); HA.ui.closeModal(); HA.ui.toast(t('scSavedOk'), 'good'); HA.dispatch(true); } catch (err) { b.disabled = false; HA.ui.toast(err.message, 'bad'); } }
+      else if (a === 'reset') { if (!(await HA.ui.confirm(t('scResetQ')))) return; await saveOv(k, null); HA.ui.closeModal(); HA.ui.toast(t('scResetDone'), 'good'); HA.dispatch(true); }
+    };
+  }
   // quiz: 10 rounds, weakest sounds first; options come from the same group
   function practice() {
     const K = chartKeys();

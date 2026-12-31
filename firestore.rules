@@ -227,6 +227,12 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // ---------- Phát âm do admin ghi lại cho bảng phát âm ----------
+    match /soundAudio/{k} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // ---------- Licensed books (chỉ Gmail được cấp quyền) ----------
     function hasBookAccess() { return verified() && exists(/databases/$(database)/documents/bookAccess/$(email())); }
     // visibility: 'admin' (chỉ admin) | 'access' (Gmail được cấp quyền) | 'public' (ai đăng nhập cũng thấy, đọc khi đã mở khoá)

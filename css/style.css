@@ -1391,3 +1391,41 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 .se-st { font-size: .92rem; line-height: 1.45; }
 .se-file { width: 100%; justify-content: center; cursor: pointer; }
 .se-reset { margin-top: 6px; }
+/* pronunciation check */
+.sk-modal { max-width: 560px; }
+.sk-top { padding-right: 40px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 1.05rem; }
+.sk-count { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.sk-prog { height: 8px; border-radius: 8px; background: var(--soft); overflow: hidden; margin-bottom: 14px; } .sk-prog i { display: block; height: 100%; background: linear-gradient(90deg,#1cb0f6,#58cc02); transition: width .4s; }
+.sk-target { text-align: center; padding: 18px 10px; border-radius: 18px; background: var(--soft); font-size: 1.6rem; line-height: 2.3; }
+.sk-target.syl b { font-size: 3.4rem; font-weight: 900; color: var(--primary,#1cb0f6); }
+.sk-live { text-align: center; min-height: 2.4em; margin-top: 10px; font-size: 1.25rem; color: var(--muted); }
+.sk-msg { text-align: center; color: #e8590c; font-weight: 600; margin: 10px 0 0; }
+.sk-mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 6px; text-align: center; }
+.sk-mic { width: 78px; height: 78px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg,#ff6b6b,#e03131); box-shadow: 0 5px 0 #a51d1d, 0 10px 24px rgba(224,49,49,.35); transition: transform .12s; }
+.sk-mic:active { transform: translateY(3px); box-shadow: 0 2px 0 #a51d1d; } .sk-mic svg { width: 34px; height: 34px; }
+.sk-mic.on { animation: skPulse 1.1s infinite; }
+@keyframes skPulse { 0% { box-shadow: 0 5px 0 #a51d1d, 0 0 0 0 rgba(224,49,49,.55); } 100% { box-shadow: 0 5px 0 #a51d1d, 0 0 0 22px rgba(224,49,49,0); } }
+.sk-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.sk-res { display: flex; align-items: center; gap: 16px; justify-content: center; margin: 4px 0 14px; animation: skIn .45s cubic-bezier(.2,1.4,.4,1); }
+@keyframes skIn { from { transform: scale(.7); opacity: 0; } }
+.sk-ring { --p: 0; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--soft) 0); position: relative; flex: none; }
+.sk-ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--card,#fff); }
+.sk-ring b { position: relative; font-size: 1.55rem; font-weight: 900; }
+.sk-verdict { font-weight: 800; font-size: 1.05rem; max-width: 240px; }
+.sk-units { display: flex; flex-wrap: wrap; gap: 6px 4px; justify-content: center; padding: 14px 8px; border-radius: 18px; background: var(--soft); }
+.sk-u { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.1em; padding: 4px 4px 6px; border-radius: 10px; border-bottom: 4px solid transparent; }
+.sk-u small { font-size: .72rem; opacity: .8; } .sk-u b { font-size: 1.7rem; line-height: 1.2; } .sk-u i { font-style: normal; font-size: .68rem; font-weight: 700; margin-top: 2px; white-space: nowrap; }
+.sk-u.syl b { font-size: 3rem; padding: 0 14px; }
+.sk-u.ok { color: #2b8a3e; background: rgba(88,204,2,.12); border-color: #58cc02; }
+.sk-u.near { color: #d9480f; background: rgba(255,150,0,.16); border-color: #ff9600; }
+.sk-u.bad { color: #c92a2a; background: rgba(255,75,75,.14); border-color: #ff4b4b; }
+.sk-heard { text-align: center; margin-top: 10px; }
+.sk-legend { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-weight: 700; }
+.sk-legend .ok { color: #2b8a3e; } .sk-legend .near { color: #e8590c; } .sk-legend .bad { color: #e03131; }
+.sk-note { text-align: center; margin: 8px 0 0; }
+.sk-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow: auto; }
+.sk-row { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line,#e5e5e5); background: var(--card,#fff); cursor: pointer; font: inherit; color: inherit; }
+.sk-pill { flex: none; min-width: 52px; text-align: center; padding: 3px 8px; border-radius: 99px; font-weight: 800; font-size: .85rem; color: #fff; }
+.sk-pill.ok { background: #58cc02; } .sk-pill.near { background: #ff9600; } .sk-pill.bad { background: #ff4b4b; }
+.sc-read { margin-top: 10px; display: flex; width: fit-content; }
+.sk-line { font-size: 1rem; }

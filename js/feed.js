@@ -139,7 +139,7 @@
     const form = $('#sform'), inp = $('#q');
     let timer = null;
     form.onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (v) { history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); doSearch(v); } };
-    inp.oninput = () => { clearTimeout(timer); const v = inp.value.trim(); if (!v) { $('#sres').innerHTML = ''; $('#feedWrap').hidden = false; history.replaceState(null, '', '#/'); return; } timer = setTimeout(() => doSearch(v), 500); };
+    inp.oninput = () => { clearTimeout(timer); const v = inp.value.trim(); if (!v) { $('#sres').innerHTML = ''; $('#feedWrap').hidden = false; const td = document.querySelector('#view .today'); if (td) td.hidden = false; history.replaceState(null, '', '#/'); return; } timer = setTimeout(() => doSearch(v), 200); };
     let posts = [];
     const draw = async () => {
       const s = S.feedSubject || '';
@@ -153,6 +153,7 @@
       if (sb) { S.feedSubject = sb.dataset.subj; $$('[data-subj]').forEach((x) => x.classList.toggle('on', x === sb)); draw(); }
       const ex = e.target.closest('[data-q]'); if (ex) { inp.value = ex.dataset.q; form.onsubmit(new Event('submit')); }
       const nbb = e.target.closest('[data-note]'); if (nbb) { const ok = HA.nb.toggle(HA.ui.noteItem(nbb.dataset.note)); nbb.textContent = ok ? '★ ' + t('inNote') : '☆ ' + t('addNote'); HA.ui.toast(ok ? t('added') : t('removed'), 'good'); }
+      if (e.target.closest('.search-card [data-act]')) return HA.ui.cardClick(e);
       const sp = e.target.closest('[data-speak]'); if (sp) HA.zh.speak(sp.dataset.speak, { lang: sp.dataset.lang || 'zh' });
       F.actions(view(), posts.concat(F.lastResults || []))(e);
     };
@@ -174,36 +175,43 @@
   async function doSearch(q) {
     const box = $('#sres'); if (!box) return;
     $('#feedWrap').hidden = true;
+    const td = document.querySelector('#view .today'); if (td) td.hidden = true;
     const lang = detectLang(q);
     const Z = HA.zh;
-    let html = '<div class="card search-card"><div class="row between"><h3>🌐 ' + t('translation') + '</h3><button class="icon-btn" data-close-search>✕</button></div>' +
+    // a word found in the dictionary: show its card straight away, no machine-translation box
+    const trBox = '<div class="card search-card"><div class="row between"><h3>🌐 ' + t('translation') + '</h3><button class="icon-btn" data-close-search>✕</button></div>' +
       '<div class="tr-row"><div class="tr-src ' + (lang === 'zh' ? 'zh' : '') + '">' + (lang === 'zh' ? '<span class="lg">' + HA.R(q) + '</span>' : esc(q)) + '</div><div class="tr-arrow">→</div><div class="tr-out" id="trOut"><span class="muted">' + t('translating') + '</span></div></div></div>';
-    // dictionary block
+    let html = '';
     let related = [q];
+    let needTr = true;
     if (lang === 'zh') {
       const simp = Z.toSimp(q);
       const { cur, list } = Z.lookup(simp);
       if (cur || list.length) {
-        html += '<div class="card search-card">' + HA.ui.wordCardHTML(simp, null, false).replace(/data-act="dict"/g, 'data-act="dict"') + '</div>';
+        needTr = false;
+        html += '<div class="card search-card sc-word"><button class="icon-btn sc-x" data-close-search>✕</button>' + HA.ui.wordCardHTML(simp, null, false) + '</div>';
       } else {
+        html += trBox;
         const words = Z.analyze(q).filter((x) => x.han);
         html += '<div class="card search-card"><h4>' + t('wordByWord') + '</h4><div class="wbw">' + words.map((w) => { const r = Z.lookup(w.simp); const e = r.cur || r.list[0]; return '<a class="wbw-item" href="#/word/' + encodeURIComponent(w.simp) + '"><b class="zh">' + esc(Z.disp(w.text)) + '</b><small>' + esc(Z.phon(w.py.join(' '))) + '</small><span>' + esc(e ? HA.ui.meaningOf(e).slice(0, 60) : '') + '</span></a>'; }).join('') + '</div></div>';
         related = related.concat(words.filter((w) => [...w.simp].length > 1).map((w) => w.simp));
       }
     } else if (lang === 'vi' || lang === 'en' || lang === 'pinyin') {
       const res = HA.dictSearch ? HA.dictSearch(q).slice(0, 8) : [];
+      html += trBox;
       if (res.length) {
         html += '<div class="card search-card"><h4>📖 ' + t('dictMatches') + '</h4><div class="wbw">' + res.map((e) => '<a class="wbw-item" href="#/word/' + encodeURIComponent(e.s) + '"><b class="zh">' + esc(S.settings.script === 't' ? e.t : e.s) + '</b><small>' + esc(Z.phon(Z.pinyinNumToMarks(e.p))) + '</small><span>' + esc(HA.ui.meaningOf(e)).slice(0, 70) + '</span></a>').join('') + '</div></div>';
         related = related.concat(res.slice(0, 4).map((e) => e.s));
       } else if (!Z.dict.loaded.vi && !Z.dict.loaded.en) html += '<div class="card search-card muted">' + t('dictLoading') + '</div>';
-    }
+    } else html += trBox;
     html += '<div id="peopleRes"></div><h3 class="sec-title">📰 ' + t('relatedPosts') + '</h3><div id="relPosts" class="feed"><div class="loading">' + t('loading') + '</div></div>';
     box.innerHTML = html;
     if (HA.people) HA.people.searchHTML(q).then((h) => { const pr = $('#peopleRes'); if (pr && h) { pr.innerHTML = h; HA.people.fill(pr); } });
-    box.querySelector('[data-close-search]').onclick = () => { $('#q').value = ''; box.innerHTML = ''; $('#feedWrap').hidden = false; history.replaceState(null, '', '#/'); };
+    box.querySelector('[data-close-search]').onclick = () => { $('#q').value = ''; box.innerHTML = ''; $('#feedWrap').hidden = false; if (td) td.hidden = false; history.replaceState(null, '', '#/'); };
     // translation
     const from = lang === 'pinyin' ? 'vi' : lang;
     const to = lang === 'zh' ? HA.mt.target('zh') : lang === 'pinyin' ? null : 'zh';
+    if (!needTr || !$('#trOut')) { showRelated(related); return; }
     if (lang === 'pinyin') $('#trOut').innerHTML = '<span class="muted">' + t('pinyinSearchNote') + '</span>';
     else HA.mt.translate(q, from, to).then((out) => {
       const o = $('#trOut'); if (!o) return;

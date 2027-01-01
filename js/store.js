@@ -9,12 +9,12 @@
   const today = () => new Date().toISOString().slice(0, 10);
   HA.today = today;
 
-  const defSettings = { lang: 'vi', script: 's', phon: 'pinyin', showRuby: false, showTrans: false, dark: false, rate: 0.85, dailyGoal: 30, cookieOk: false };
+  const defSettings = { lang: 'vi', script: 't', phon: 'pinyin', showRuby: false, showTrans: false, dark: false, rate: 0.85, dailyGoal: 30, cookieOk: false };
   const navLang = (navigator.language || 'vi').toLowerCase();
   if (!LS.get('ha_settings')) {
     if (navLang.startsWith('ja')) defSettings.lang = 'ja';
     else if (/zh-(tw|hk|hant)/.test(navLang)) { defSettings.lang = 'zht'; defSettings.script = 't'; defSettings.phon = 'zhuyin'; }
-    else if (navLang.startsWith('zh')) defSettings.lang = 'zhs';
+    else if (navLang.startsWith('zh')) { defSettings.lang = 'zhs'; defSettings.script = 's'; }
     if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) defSettings.dark = true;
   }
   const S = (HA.state = {

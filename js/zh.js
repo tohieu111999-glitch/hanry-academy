@@ -432,6 +432,12 @@
     player.preservesPitch = true;
     player.onended = () => { if (tok === speakToken) opts.onend && opts.onend(); };
     player.onerror = () => { if (tok === speakToken) opts.onerror ? opts.onerror() : opts.onend && opts.onend(); };
+    // play only a part of the file (one sentence cut out of a recorded paragraph)
+    if (opts.start || opts.end) {
+      const p0 = player;
+      if (opts.start) { try { p0.currentTime = opts.start; } catch (e) {} p0.addEventListener('loadedmetadata', () => { if (tok === speakToken) p0.currentTime = opts.start; }, { once: true }); }
+      if (opts.end) { const watch = () => { if (tok !== speakToken) return; if (p0.currentTime >= opts.end) { p0.pause(); p0.onended && p0.onended(); return; } if (!p0.paused || p0.readyState < 3) requestAnimationFrame(watch); }; requestAnimationFrame(watch); }
+    }
     const pr = player.play();
     if (pr && pr.catch) pr.catch(() => { if (tok === speakToken && player.error) player.onerror(); });
   };

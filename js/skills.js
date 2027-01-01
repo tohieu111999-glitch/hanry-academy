@@ -42,7 +42,8 @@
   const trOf = (x) => x.vi || x.en || '';
 
   /* ================= role-play ================= */
-  function rolePlay(P) {
+  function rolePlay(P, opts) {
+    opts = opts || {}; const t0 = Date.now();
     const K = HA._sk; const lines = (P.text || []).map((x, i) => Object.assign({ i }, x)).filter((x) => x.zh && K.units(x.zh).length);
     const spk = [...new Set(lines.map((x) => x.sp).filter(Boolean))];
     if (spk.length < 2) return;
@@ -115,6 +116,7 @@
         '<div class="sk-acts"><button class="btn ghost sm" data-rp="again">↻ ' + t('skAgain') + '</button><button class="btn blue sm" data-rp="swap">🔄 ' + t('rpSwap') + '</button></div>';
       if (avg >= 85 && HA.confetti) HA.confetti();
       if (HA.addXP) HA.addXP(Math.max(1, Math.round(avg / 10)));
+      if (opts.onDone) opts.onDone({ pct: avg, role: me, lines: mine.map(([x, k]) => ({ i: x.i, pct: scores[k] ? scores[k].pct : 0 })), secs: Math.round((Date.now() - t0) / 1000) });
     };
     const start = () => { pos = 0; scores = {}; shown = {}; seen = new Set(); step(); };
     m.addEventListener('click', (e) => {
@@ -139,7 +141,8 @@
     const out = [];
     (P.text || []).forEach((x, i) => {
       const parts = String(x.zh || '').match(/[^。！？!?；;]+[。！？!?；;」』”]*/g) || [];
-      parts.map((s) => s.trim()).filter((s) => HA._sk.units(s).length >= 2).forEach((s) => out.push({ zh: s, i, whole: parts.length === 1 }));
+      const ps = parts.map((s) => s.trim()).filter(Boolean);
+      ps.forEach((s, k) => { if (HA._sk.units(s).length >= 2) out.push({ zh: s, i, k, whole: ps.length === 1 }); });
     });
     return out;
   }
@@ -186,12 +189,24 @@
   }
   HA.dictGrade = grade;
 
-  function dictation(P) {
+  let CUTS = null;
+  const loadCuts = () => (CUTS ? Promise.resolve(CUTS) : fetch('data/audio/cuts.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => (CUTS = j)));
+  function dictation(P, opts) {
+    opts = opts || {}; const t0 = Date.now();
     const list = sentences(P); if (!list.length) return;
     const m = ui.modal('<div class="dc" id="dcBox"></div>', { cls: 'sk-modal' });
     const box = $('#dcBox', m);
     let idx = 0; const got = [];
-    const play = (rate) => { Z.stop(); const it = list[idx]; if (it.whole && rate === 1 && HA.feed && HA.feed.speakPara) HA.feed.speakPara(P, it.i, {}); else Z.speak(it.zh, { rate: rate < 1 ? 0.6 : 0.9 }); };
+    // recorded audio first: the whole paragraph file, or the sentence cut out of it (data/audio/cuts.json); device voice otherwise
+    const play = (rate) => {
+      Z.stop(); const it = list[idx];
+      const file = P.audio && it.i < P.audio ? 'data/audio/' + encodeURIComponent(P.id) + '/' + it.i + '.mp3' : '';
+      const cut = file && !it.whole && CUTS && CUTS[P.id] && CUTS[P.id][it.i];
+      const r = rate < 1 ? 0.7 : undefined;
+      if (file && it.whole) return Z.playFile(file, { rate: r, onerror: () => Z.speak(it.zh, { rate: rate < 1 ? 0.6 : 0.9 }) });
+      if (cut && cut.length >= it.k) return Z.playFile(file, { rate: r, start: it.k ? Math.max(0, cut[it.k - 1] - 0.05) : 0, end: cut[it.k] ? cut[it.k] + 0.05 : 0, onerror: () => Z.speak(it.zh, { rate: rate < 1 ? 0.6 : 0.9 }) });
+      Z.speak(it.zh, { rate: rate < 1 ? 0.6 : 0.9 });
+    };
     const phon = (py) => (S.settings.phon === 'zhuyin' ? Z.toZhuyin(py) : py);
     const resHTML = (g) => '<div class="dc-res"><div class="dc-row"><small>' + t('dcAns') + '</small><div class="dc-units">' + g.res.map((r) => '<span class="sk-u ' + r.cls + '"><small>' + esc(phon(r.u.py)) + '</small><b class="zh">' + esc(S.settings.script === 't' ? r.u.alt : r.u.c) + '</b>' + (r.cls !== 'ok' ? '<i>' + esc(r.got ? (r.why === 'homo' ? t('dcHomo') + ': ' : r.why === 'tone' ? t('dcTone') + ': ' : '') + r.got : t('skMissed')) + '</i>' : '') + '</span>').join('') + '</div></div>' +
       '<div class="dc-score"><span class="sk-pill ' + pctCol(g.pct) + '">' + g.pct + '%</span> ' + HA._sk.verdict(g.pct) + '</div>' +
@@ -220,6 +235,7 @@
         '<div class="sk-acts"><button class="btn ghost sm" data-dc="restart">↻ ' + t('skAgain') + '</button></div>';
       if (avg >= 85 && HA.confetti) HA.confetti();
       if (HA.addXP) HA.addXP(Math.max(1, Math.round(avg / 10)));
+      if (opts.onDone) opts.onDone({ pct: avg, lines: list.map((x, i) => ({ i, pct: got[i] ? got[i].pct : 0, typed: got[i] ? String(got[i].typed).slice(0, 120) : '' })), secs: Math.round((Date.now() - t0) / 1000) });
     };
     m.addEventListener('click', (e) => {
       const gg = e.target.closest('[data-go]'); if (gg) { idx = +gg.dataset.go; draw(); return; }
@@ -234,7 +250,7 @@
     });
     const obs = new MutationObserver(() => { if (!document.body.contains(m)) { Z.stop(); obs.disconnect(); } });
     obs.observe(document.body, { childList: true, subtree: true });
-    draw(); setTimeout(() => play(1), 300);
+    draw(); loadCuts().then(() => setTimeout(() => play(1), 200));
   }
 
   /* ---------- buttons on reading pages ---------- */
@@ -248,5 +264,5 @@
     if (sentences(P).length) { tb.insertAdjacentHTML('beforeend', '<button class="btn sm orange" id="dcBtn">✍️ ' + t('dcBtn') + '</button>'); $('#dcBtn').onclick = () => dictation(P); }
   }
   new MutationObserver(() => enhance()).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
-  HA.rolePlay = rolePlay; HA.dictation = dictation;
+  HA.rolePlay = rolePlay; HA.dictation = dictation; HA.dictSentences = sentences;
 })();

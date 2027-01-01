@@ -194,6 +194,32 @@ service cloud.firestore {
             && request.resource.data.copies >= resource.data.copies));
         allow delete: if classManager();
       }
+      // ----- Bài luyện tập giáo viên giao (nhập vai / đọc to / nghe chép) — không cần admin bật -----
+      function plainMember() { return signedIn() && request.auth.uid in classDoc().members; }
+      match /practice/{p} {
+        allow read: if classManager() || plainMember();
+        allow create, update: if classManager()
+          && str(request.resource.data.title, 200) && request.resource.data.title.size() > 0
+          && request.resource.data.text is list && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+          && request.resource.data.modes is list && request.resource.data.modes.size() > 0 && request.resource.data.modes.size() <= 3;
+        allow delete: if classManager();
+      }
+      // practiceLogs/{pid_uid_mode}: học viên chỉ ghi kết quả của chính mình
+      match /practiceLogs/{l} {
+        allow read: if classManager() || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create, update: if plainMember()
+          && request.resource.data.keys().hasOnly(['pid', 'uid', 'name', 'mode', 'pct', 'best', 'tries', 'lines', 'secs', 'totalSecs', 'first', 'updated'])
+          && request.resource.data.uid == request.auth.uid
+          && l == request.resource.data.pid + '_' + request.auth.uid + '_' + request.resource.data.mode
+          && request.resource.data.mode in ['roleplay', 'read', 'dictation']
+          && str(request.resource.data.name, 80)
+          && request.resource.data.pct is int && request.resource.data.pct >= 0 && request.resource.data.pct <= 100
+          && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 100
+          && request.resource.data.tries is int && request.resource.data.tries <= 10000
+          && request.resource.data.lines is list && request.resource.data.lines.size() <= 400
+          && exists(/databases/$(database)/documents/classes/$(id)/practice/$(request.resource.data.pid));
+        allow delete: if classManager();
+      }
     }
     match /classCodes/{code} {
       allow get: if signedIn();

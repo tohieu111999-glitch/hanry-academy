@@ -339,6 +339,13 @@
         read(); const h = setInterval(read, 2000); return () => clearInterval(h);
       },
       async myAttempts(cid, qid) { const u = me(); return (db().attempts || []).filter((a) => a.classId === cid && a.quizId === qid && a.uid === u.uid); },
+      // ---- class practice (role-play / read aloud / dictation) assigned by the teacher
+      async listPractice(cid) { return (db().practice || []).filter((x) => x.classId === cid).sort((a, b) => b.created - a.created); },
+      async savePractice(cid, x) { const d = db(); d.practice = d.practice || []; if (!x.id) x.id = uid(); d.practice = d.practice.filter((y) => y.id !== x.id); d.practice.push(Object.assign({}, x, { classId: cid })); put(d); return x.id; },
+      async deletePractice(cid, id) { const d = db(); d.practice = (d.practice || []).filter((y) => y.id !== id); d.practiceLogs = (d.practiceLogs || []).filter((l) => !(l.classId === cid && l.pid === id)); put(d); },
+      async logPractice(cid, r) { const d = db(); d.practiceLogs = d.practiceLogs || []; const id = r.pid + '_' + r.uid + '_' + r.mode; d.practiceLogs = d.practiceLogs.filter((l) => l.id !== id); d.practiceLogs.push(Object.assign({ id, classId: cid }, r)); put(d); },
+      async practiceLogs(cid, pid) { const u = me(); return (db().practiceLogs || []).filter((l) => l.classId === cid && (!pid || l.pid === pid)); },
+      async myPracticeLogs(cid) { const u = me(); return (db().practiceLogs || []).filter((l) => l.classId === cid && u && l.uid === u.uid); },
       async quizAttempts(cid, qid) { return (db().attempts || []).filter((a) => a.classId === cid && a.quizId === qid); },
       async deleteAttempt(cid, aid) { const d = db(); d.attempts = (d.attempts || []).filter((a) => a.id !== aid); put(d); },
       async hasBookAccess() { const u = me(); if (!u) return false; return HA.isAdmin(u) || db().bookAccess.includes(u.email); },
@@ -567,6 +574,13 @@
       watchProgress(cid, qid, cb) {
         return fs.collection('classes').doc(cid).collection('progress').where('quizId', '==', qid).onSnapshot((s) => cb(all(s)), (e) => console.warn(e));
       },
+      // ---- class practice (role-play / read aloud / dictation) assigned by the teacher
+      async listPractice(cid) { return all(await fs.collection('classes').doc(cid).collection('practice').get()).sort((a, b) => b.created - a.created); },
+      async savePractice(cid, x) { const col = fs.collection('classes').doc(cid).collection('practice'); const ref = x.id ? col.doc(x.id) : col.doc(); const o = Object.assign({}, x); delete o.id; await ref.set(o); return ref.id; },
+      async deletePractice(cid, id) { await fs.collection('classes').doc(cid).collection('practice').doc(id).delete(); },
+      async logPractice(cid, r) { await fs.collection('classes').doc(cid).collection('practiceLogs').doc(r.pid + '_' + r.uid + '_' + r.mode).set(r); },
+      async practiceLogs(cid, pid) { const c = fs.collection('classes').doc(cid).collection('practiceLogs'); return all(await (pid ? c.where('pid', '==', pid) : c).get()); },
+      async myPracticeLogs(cid) { const u = me(); if (!u) return []; return all(await fs.collection('classes').doc(cid).collection('practiceLogs').where('uid', '==', u.uid).get()); },
       async quizAttempts(cid, qid) { return all(await fs.collection('classes').doc(cid).collection('attempts').where('quizId', '==', qid).get()); },
       async deleteAttempt(cid, aid) { const c = fs.collection('classes').doc(cid); await c.collection('attempts').doc(aid).delete(); await c.collection('results').doc(aid).delete().catch(() => {}); },
       async hasBookAccess() {

@@ -6,6 +6,10 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-05', items: [
+      { who: 't', go: '#/classes', vi: 'Giáo viên giao bài luyện cho lớp: dán hoặc tải bài văn / hội thoại (PDF, Word), chọn Nhập vai · Đọc to · Nghe chép, đặt hạn nộp; xem ai đã làm, điểm từng câu, câu khó nhất, tải bảng điểm CSV.', zh: '老師可布置課堂練習：貼上或上傳課文／對話（PDF、Word），選擇角色扮演・朗讀・聽寫並設截止日；查看誰完成、逐句分數、最難的句子，並下載 CSV 成績。' },
+      { who: 's', go: '#/post/hoi-thoai-quan-ca-phe', vi: 'Giọng đọc tự nhiên: 2 bài hội thoại dùng giọng Edge, mỗi nhân vật một giọng; nghe chép ở bài có ghi âm phát đúng đoạn câu từ file ghi âm.', zh: '更自然的朗讀：兩篇對話使用 Edge 語音、每個角色不同聲音；有錄音的課文聽寫時直接播放該句錄音。' },
+    ] },
     { v: '2027-01-04', items: [
       { who: 's', go: '#/post/hoi-thoai-hen-xem-phim', vi: 'Bài hội thoại có nút "Nhập vai": chọn một vai, máy đọc vai kia, tới lượt mình thì đọc và được chấm từng câu.', zh: '對話課新增「角色扮演」：選一個角色，系統念另一角，輪到你時朗讀並逐句評分。' },
       { who: 's', go: '#/post/hoi-thoai-quan-ca-phe', vi: 'Mọi bài đọc tiếng Trung có nút "Nghe chép": nghe từng câu, gõ lại bằng chữ Hán hoặc pinyin, chấm từng chữ xanh – cam – đỏ.', zh: '每篇中文課新增「聽寫」：逐句聽寫，可打漢字或拼音，逐字標示對錯。' },

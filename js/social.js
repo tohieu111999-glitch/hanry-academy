@@ -65,9 +65,10 @@
       view().innerHTML = '<a class="back" href="#/classes">← ' + t('navClasses') + '</a><div class="card class-hero"><span class="cc-icon big">🏫</span><div><h1>' + esc(c.name) + '</h1><p>👨‍🏫 ' + esc(c.ownerName || '') + ' · ' + (c.members || []).length + ' ' + t('members') + '</p>' +
         (owner ? '<p>' + t('classCode') + ': <code class="big-code">' + esc(c.code) + '</code> <button class="btn sm ghost" id="copyCode">' + t('copy') + '</button></p>' : '') + '</div></div>' +
         '<div class="row wrap mb">' + (owner ? '<a class="btn green" href="#/compose?class=' + esc(id) + '">✍️ ' + t('compose') + '</a><button class="btn red" id="delClass">' + t('delete') + '</button>' : '<button class="btn ghost" id="leave">🚪 ' + t('leaveClass') + '</button>') + '</div>' +
-        (manage ? '<div id="teachBox"></div>' : '') + '<div id="quizBox"></div><h2 class="sec-title">📰 ' + t('navCommunity') + '</h2>' +
+        (manage ? '<div id="teachBox"></div>' : '') + '<div id="practiceBox"></div><div id="quizBox"></div><h2 class="sec-title">📰 ' + t('navCommunity') + '</h2>' +
         '<div class="feed">' + (lessons.length ? lessons.map((P) => HA.feed.card(Object.assign(P, { user: true }))).join('') : '<div class="empty card">📭 ' + t('noPosts') + '</div>') + '</div>';
       HA.feed.fillReactions(view(), lessons);
+      if (HA.practice) HA.practice.box($('#practiceBox'), c, manage);
       if (HA.quiz) HA.quiz.box($('#quizBox'), c, manage);
       if (manage && HA.teach) HA.teach.panel($('#teachBox'), c);
       const act = HA.feed.actions(view(), lessons);

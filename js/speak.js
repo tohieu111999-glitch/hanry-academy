@@ -204,6 +204,7 @@
         '<div class="sk-acts"><button class="btn ghost sm" data-go="0">↻ ' + t('skAgain') + '</button></div>';
       if (avg >= 85 && HA.confetti) HA.confetti();
       if (HA.addXP) HA.addXP(Math.max(1, Math.round(avg / 10)));
+      if (opts.onFinish) opts.onFinish(avg, items.map((it, i) => (scores[i] ? scores[i].pct : 0)));
     }
     async function go() {
       const it = items[idx];

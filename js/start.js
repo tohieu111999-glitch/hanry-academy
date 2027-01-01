@@ -18,6 +18,24 @@
     stHide: ['Ẩn', 'Hide', '隐藏', '隱藏', '隠す'],
     plTitle: ['Kiểm tra trình độ tiếng Trung', 'Chinese placement test', '中文程度测试', '中文程度測驗', '中国語レベル診断'],
     plIntro: ['20 câu từ dễ đến khó (A1 → C1). Không biết thì chọn "Chưa biết" — đừng đoán, kết quả sẽ chính xác hơn.', '20 questions from easy to hard (A1 → C1). If you don\'t know, choose "Not sure" rather than guessing.', '20 题，由易到难（A1 → C1）。不会就选"不知道"，别猜。', '20 題，由易到難（A1 → C1）。不會就選「不知道」，別猜。', '20問（A1→C1）。分からなければ「分からない」を選んでください。'],
+    plR1: ['Vòng 1', 'Round 1', '第一轮', '第一輪', '第1ラウンド'],
+    plR2: ['Xác nhận {lv}', 'Check {lv}', '确认 {lv}', '確認 {lv}', '{lv} 確認'],
+    plR3: ['Kiểm tra cấp {lv}', 'Level {lv} check', '{lv} 等级测试', '{lv} 等級測驗', '{lv} チェック'],
+    plChk: ['Xác nhận', 'Check', '确认', '確認', '確認'],
+    plChkH: ['Vòng 1 cho thấy bạn ở khoảng {lv}', 'Round 1 puts you around {lv}', '第一轮显示你约在 {lv}', '第一輪顯示你約在 {lv}', '{lv} 程度'],
+    plChkD: ['Làm thêm 5 câu mới chỉ ở cấp {lv} để chắc kết quả không do đoán mò. Đúng từ 3 câu trở lên thì giữ {lv}, ít hơn thì hạ xuống một cấp.', 'Answer 5 new {lv} questions so the result is not down to lucky guesses. 3 or more right keeps {lv}; fewer drops one level.', '再做 5 题 {lv} 新题，确认不是猜对的。答对 3 题以上保持 {lv}，否则降一级。', '再做 5 題 {lv} 新題，確認不是猜對的。答對 3 題以上保持 {lv}，否則降一級。', '{lv} の新問題5問'],
+    plKeep: ['Vòng xác nhận: đúng {c}/5 câu cấp {lv} → giữ nguyên {lv}.', 'Check round: {c}/5 at {lv} → {lv} confirmed.', '确认轮：{lv} 答对 {c}/5 → 保持 {lv}。', '確認輪：{lv} 答對 {c}/5 → 保持 {lv}。', '確認 {c}/5'],
+    plDown: ['Chỉ đúng {c} câu cấp {lv} → hạ xuống {to} cho chắc. Học vững rồi kiểm tra lại để lên cấp.', 'Only {c} right at {lv} → moved down to {to}. Retest later to move up.', '{lv} 只答对 {c} 题 → 降为 {to}。', '{lv} 只答對 {c} 題 → 降為 {to}。', '{to} に下げました'],
+    plKeep2: ['Đúng {c}/6 câu cấp {lv} → giữ nguyên {lv}.', '{c}/6 at {lv} → staying at {lv}.', '{lv} 答对 {c}/6 → 保持 {lv}。', '{lv} 答對 {c}/6 → 保持 {lv}。', '{lv} 維持'],
+    plUpH: ['Bạn vững cấp {lv}! Thử lên {up}?', 'Solid at {lv}! Try {up}?', '{lv} 很稳！试试 {up}？', '{lv} 很穩！試試 {up}？', '{up} に挑戦？'],
+    plUpD: ['Bạn đúng {c}/6 câu. Làm 6 câu cấp {up}: đúng từ 5 câu thì được lên {up}, không đạt vẫn giữ cấp cũ.', 'You got {c}/6. Answer 6 {up} questions: 5 or more right moves you up; otherwise you keep your level.', '答对 {c}/6。再做 6 题 {up}：答对 5 题以上升级，否则保持原级。', '答對 {c}/6。再做 6 題 {up}：答對 5 題以上升級，否則保持原級。', '{up} 6問'],
+    plUpGo: ['Thử cấp {up}', 'Try {up}', '挑战 {up}', '挑戰 {up}', '{up} に挑戦'],
+    plUp: ['Đúng {c}/6 câu cấp {up} → lên {up}! 🎉', '{c}/6 at {up} → moved up to {up}! 🎉', '{up} 答对 {c}/6 → 升到 {up}！🎉', '{up} 答對 {c}/6 → 升到 {up}！🎉', '{up} に昇級'],
+    plStay: ['Đúng {c}/6 câu cấp {up} → chưa đủ để lên, giữ {lv}.', '{c}/6 at {up} → not enough yet, staying at {lv}.', '{up} 答对 {c}/6 → 还不够，保持 {lv}。', '{up} 答對 {c}/6 → 還不夠，保持 {lv}。', '{lv} 維持'],
+    plHas: ['Trình độ hiện tại của bạn: <b>{lv}</b>. Kiểm tra lại chỉ gồm 6 câu cấp {lv}: sai nhiều sẽ hạ cấp, đúng gần hết được thử lên cấp trên.', 'Your current level: <b>{lv}</b>. The retest has 6 questions at {lv} only: many mistakes move you down, nearly all right lets you try the next level.', '你目前的程度：<b>{lv}</b>。复测只考 6 题 {lv}：错多会降级，几乎全对可挑战上一级。', '你目前的程度：<b>{lv}</b>。複測只考 6 題 {lv}：錯多會降級，幾乎全對可挑戰上一級。', '現在のレベル：<b>{lv}</b>'],
+    plLvGo: ['Kiểm tra lại cấp {lv} (6 câu)', 'Retest {lv} (6 questions)', '复测 {lv}（6 题）', '複測 {lv}（6 題）', '{lv} 再テスト'],
+    plFull: ['Làm lại từ đầu (20 câu)', 'Start over (20 questions)', '从头测试（20 题）', '從頭測驗（20 題）', '最初から'],
+    plGuess: ['Chống đoán mò: câu hỏi lấy ngẫu nhiên từ kho 50 câu, đáp án xáo trộn, và luôn có vòng xác nhận bằng câu mới ở đúng cấp đó.', 'Guessing guard: questions are drawn at random from a bank of 50, options are shuffled, and a check round with new questions at that level always follows.', '防猜：题目从 50 题题库随机抽取、选项打乱，并以同级新题确认。', '防猜：題目從 50 題題庫隨機抽取、選項打亂，並以同級新題確認。', '推測対策'],
     plGo: ['Bắt đầu', 'Start', '开始', '開始', '開始'],
     plIdk: ['Chưa biết', 'Not sure', '不知道', '不知道', '分からない'],
     plQ: ['Câu', 'Question', '第', '第', '問'],
@@ -73,13 +91,44 @@
     ['C1', '面對困難，我們應該迎難而上，______輕言放棄。', ['切勿', '未必', '以免', '不免'], 0, '切勿 = tuyệt đối đừng.'],
     ['C1', '他的報告內容空洞，______，讓人聽了昏昏欲睡。', ['言之無物', '一針見血', '引人入勝', '畫龍點睛'], 0, '言之無物 = nói mà chẳng có nội dung.'],
     ['C1', '「這筆交易對雙方而言是雙贏的局面。」「雙贏」的意思是：', ['兩方都得到好處', '兩方都輸了', '一方贏一方輸', '還不知道結果'], 0, '雙贏 = đôi bên cùng có lợi.'],
+    ['A1', '我有兩______哥哥。', ['個', '本', '張', '隻'], 0, '個 là lượng từ chung cho người: 兩個哥哥.'],
+    ['A1', '你______哪裡？——我去學校。', ['去', '在', '是', '有'], 0, 'Câu trả lời dùng 去 nên câu hỏi cũng là 去哪裡.'],
+    ['A1', '今天星期五，明天星期______。', ['六', '四', '日', '一'], 0, 'Sau thứ sáu (星期五) là thứ bảy (星期六).'],
+    ['A1', '我很喜歡喝______。', ['茶', '書', '車', '筆'], 0, '喝茶 = uống trà.'],
+    ['A1', '他是我的老師，______姓王。', ['他', '我', '你', '它'], 0, '他 thay cho 老師 (người, giống đực).'],
+    ['A1', '______是我的手機，不是你的。', ['這', '哪', '誰', '什麼'], 0, '這 = cái này (câu khẳng định, không phải câu hỏi).'],
+    ['A2', '我______了三年中文了。', ['學', '看', '聽', '坐'], 0, '學了三年中文了 = đã học tiếng Trung ba năm rồi.'],
+    ['A2', '外面下雨了，你______帶傘吧。', ['最好', '已經', '一起', '剛才'], 0, '最好 = tốt nhất là (lời khuyên).'],
+    ['A2', '他一邊吃飯，一邊______電視。', ['看', '聽', '說', '寫'], 0, '看電視 = xem tivi.'],
+    ['A2', '這件衣服太貴了，有沒有______一點的？', ['便宜', '貴', '大方', '高興'], 0, 'Chê đắt nên hỏi cái rẻ hơn: 便宜一點.'],
+    ['A2', '你吃______飯了嗎？', ['過', '著', '得', '地'], 0, '吃過飯了嗎 = ăn cơm chưa?'],
+    ['A2', '從我家______學校要走十分鐘。', ['到', '在', '往', '給'], 0, '從 A 到 B = từ A đến B.'],
+    ['B1', '他跑得太快了，我追______上。', ['不', '沒', '得', '了'], 0, 'Bổ ngữ khả năng phủ định: 追不上 = đuổi không kịp.'],
+    ['B1', '雖然很累，______他還是把工作做完了。', ['但是', '所以', '而且', '因此'], 0, '雖然……但是…… = tuy… nhưng…'],
+    ['B1', '天氣越來越______了，要多穿衣服。', ['冷', '熱', '晴', '乾'], 0, 'Phải mặc thêm áo vì trời lạnh dần: 越來越冷.'],
+    ['B1', '這部電影我已經看______三遍了。', ['過', '著', '起', '到'], 0, '看過三遍 = đã xem ba lần.'],
+    ['B1', '老師讓我們______明天以前交報告。', ['在', '從', '對', '跟'], 0, '在……以前 = trước (thời điểm).'],
+    ['B1', '除了中文以外，他______會說英文和日文。', ['還', '才', '就', '再'], 0, '除了……以外，還…… = ngoài… ra còn…'],
+    ['B2', '這家餐廳的菜______好吃，______便宜。', ['既……又', '越……越', '一……就', '連……都'], 0, '既……又…… = vừa… vừa…'],
+    ['B2', '他______說要來，結果到最後也沒來。', ['明明', '果然', '難怪', '幸虧'], 0, '明明 = rõ ràng (nhưng kết quả trái ngược).'],
+    ['B2', '______你提醒我，不然我就忘了。', ['幸虧', '難怪', '既然', '儘管'], 0, '幸虧……不然…… = may mà… nếu không thì…'],
+    ['B2', '「他做事總是半途而廢。」意思是：', ['做事常常沒做完就放棄', '做事非常認真仔細', '做事速度很快', '喜歡跟別人一起做事'], 0, '半途而廢 = bỏ dở giữa chừng.'],
+    ['B2', '這個問題______複雜，我們得好好討論。', ['相當', '總算', '到底', '居然'], 0, '相當 = khá, tương đối (mức độ).'],
+    ['B2', '______天氣怎麼樣，比賽都會照常舉行。', ['不管', '雖然', '只要', '因為'], 0, '不管……都…… = bất kể… đều…'],
+    ['C1', '這件事的影響______深遠，不容忽視。', ['極為', '略微', '稍微', '偶爾'], 0, '極為深遠 = vô cùng sâu rộng.'],
+    ['C1', '他在會議上______，讓大家都很佩服。', ['侃侃而談', '默默無聞', '半信半疑', '無精打采'], 0, '侃侃而談 = nói năng hùng hồn, tự tin.'],
+    ['C1', '隨著科技的發展，人們的生活方式______了巨大的改變。', ['發生', '具備', '擁有', '具有'], 0, '發生改變 = xảy ra thay đổi.'],
+    ['C1', '與其在這裡抱怨，______想辦法解決問題。', ['不如', '何況', '況且', '甚至'], 0, '與其……不如…… = thà… còn hơn…'],
+    ['C1', '「這個計畫目前還處於起步階段。」意思是：', ['計畫才剛開始', '計畫快完成了', '計畫已經失敗', '計畫被取消了'], 0, '起步階段 = giai đoạn khởi đầu.'],
+    ['C1', '他的意見______有道理，但是實行起來恐怕有困難。', ['固然', '竟然', '果然', '居然'], 0, '固然……但是…… = tuy đúng là… nhưng…'],
   ];
   const LV = ['A1', 'A2', 'B1', 'B2', 'C1'];
+  HA._placeBank = PQ;
   // level reached = highest level with >= 3/4 correct, provided every lower level has >= 2/4
-  function levelOf(ok) {
+  function levelOf(Q, ok) {
     let lv = -1;
     for (let i = 0; i < LV.length; i++) {
-      const n = PQ.reduce((s, q, j) => s + (q[0] === LV[i] && ok[j] ? 1 : 0), 0);
+      const n = Q.reduce((s, q, j) => s + (q.lv === LV[i] && ok[j] ? 1 : 0), 0);
       if (n >= 3) lv = i; else if (n < 2) break;
     }
     return lv;   // -1 = beginner
@@ -104,7 +153,7 @@
     return '<section class="st-box card" id="stBox"><div class="st-head"><div><h2>' + HA.icon('target') + ' ' + t('stH') + '</h2><p class="muted small">' + t('stSub') + '</p></div>' +
       '<button class="icon-btn" id="stHide" title="' + t('stHide') + '">✕</button></div>' +
       '<div class="st-steps">' + STEPS.map((s, i) => '<a class="st-step' + (rec.includes(s[0]) || (s[0] === '#/vocab' && rec.some((r) => r.startsWith('#/vocab'))) ? ' rec' : '') + '" href="' + (s[0] === '#/vocab' && P ? (rec.find((r) => r.startsWith('#/vocab')) || s[0]) : s[0]) + '"><span class="st-n">' + (i + 1) + '</span><span class="st-ic">' + HA.icon(s[3]) + '</span><b>' + t(s[1]) + '</b><small>' + t(s[2]) + '</small></a>').join('') + '</div>' +
-      '<div class="st-foot">' + (P ? '<span class="st-lv">' + t('stYour') + ': <b>' + esc(lvName(P.lv)) + '</b> <small class="muted">(' + P.score + '/20)</small></span>' : '') +
+      '<div class="st-foot">' + (P ? '<span class="st-lv">' + t('stYour') + ': <b>' + esc(lvName(P.lv)) + '</b> <small class="muted">(' + P.score + '/' + (P.of || 20) + ')</small></span>' : '') +
       '<a class="btn ' + (P ? 'ghost sm' : 'blue') + '" href="#/placement">' + HA.icon('check') + ' ' + t(P ? 'stRetest' : 'stTest') + '</a></div></section>';
   }
 
@@ -138,47 +187,91 @@
   /* ---------- placement test ---------- */
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   let RUN = null;   // the test in progress survives a re-render of the route
-  HA.route(/^\/placement$/, function () {
-    const D = HA.zh.disp;
-    if (RUN) return RUN();
-    view().innerHTML = '<a class="back" href="#/">← ' + t('navHome') + '</a><div class="pl card" id="plIntro"><h1>' + HA.icon('target') + ' ' + t('plTitle') + '</h1><p class="muted">' + t('plIntro') + '</p>' +
-      '<div class="pl-lv">' + LV.map((l) => '<span>' + l + '</span>').join('') + '</div><button class="btn blue big" id="plGo">' + t('plGo') + ' →</button></div>';
-    $('#plGo').onclick = () => {
-      const Q = PQ.map((q, i) => ({ i, lv: q[0], q: q[1], why: q[4], o: shuffle(q[2].map((x, k) => ({ x, ok: k === q[3] }))) }));
-      const ans = [];
-      let n = 0;
-      const show = () => {
-        RUN = show;
-        const q = Q[n];
-        view().innerHTML = '<div class="pl card"><div class="pl-top"><span>' + t('plQ') + ' ' + (n + 1) + '/20</span><span class="chip">' + q.lv + '</span></div>' +
-          '<div class="pl-bar"><i style="width:' + (n / 20 * 100) + '%"></i></div>' +
-          '<div class="pl-q zh">' + esc(D(q.q)) + '</div>' +
-          '<div class="pl-opts">' + q.o.map((o, k) => '<button class="pl-o" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b> <span class="zh">' + esc(D(o.x)) + '</span></button>').join('') +
-          '<button class="pl-o idk" data-k="-1">🤷 ' + t('plIdk') + '</button></div></div>';
-        view().querySelectorAll('.pl-o').forEach((b) => (b.onclick = () => {
-          const k = +b.dataset.k; ans[n] = k;
-          n++;
-          if (n < Q.length) show(); else done();
-        }));
-      };
-      const done = () => {
-        RUN = null;
-        const ok = Q.map((q, j) => ans[j] >= 0 && q.o[ans[j]].ok);
-        const okByOrig = []; Q.forEach((q, j) => (okByOrig[q.i] = ok[j]));
-        const lv = levelOf(okByOrig), score = ok.filter(Boolean).length;
-        S.data.placement = { lv, score, date: Date.now() }; HA.saveData();
-        const per = LV.map((l) => [l, Q.filter((q, j) => q.lv === l && ok[j]).length]);
-        view().innerHTML = '<a class="back" href="#/">← ' + t('navHome') + '</a><div class="pl card pl-res"><h1>' + t('plDone') + '</h1>' +
-          '<div class="pl-big"><small>' + t('stYour') + '</small><b>' + esc(lvName(lv)) + '</b><span class="muted">' + t('plScore') + ': ' + score + '/20</span></div>' +
-          '<div class="pl-per">' + per.map(([l, c]) => '<div><span>' + l + '</span><div class="pl-pb"><i style="width:' + c * 25 + '%" class="' + (c >= 3 ? 'g' : c >= 2 ? 'o' : 'r') + '"></i></div><small>' + c + '/4</small></div>').join('') + '</div>' +
-          '<p class="pl-adv">' + t(ADV[lv + 1]) + '</p>' +
-          '<div class="row wrap">' + NEXT[lv + 1].map((x, i) => '<a class="btn ' + (i ? 'ghost' : 'blue') + '" href="' + x[0] + '">' + t(x[1]) + (x[0].startsWith('#/vocab/') ? ' ' + x[0].slice(-1).toUpperCase() : '') + ' →</a>').join('') + '</div>' +
-          '<p class="small muted">✅ ' + t('plSaved') + '</p>' +
-          '<details class="pl-rev"><summary>' + t('plReview') + '</summary>' + Q.map((q, j) => '<div class="pl-ri ' + (ok[j] ? 'ok' : 'no') + '"><span class="chip">' + q.lv + '</span> <span class="zh">' + esc(D(q.q)) + '</span><br>' +
-            (ok[j] ? '✅ ' : '❌ ' + (ans[j] >= 0 ? '<s class="zh">' + esc(D(q.o[ans[j]].x)) + '</s> → ' : '')) + '<b class="zh">' + esc(D(q.o.find((o) => o.ok).x)) + '</b><br><small class="muted">' + esc(q.why) + '</small></div>').join('') + '</details></div>';
-      };
-      show();
+  const mkQ = (q) => ({ lv: q[0], q: q[1], why: q[4], key: q[1], o: shuffle(q[2].map((x, k) => ({ x, ok: k === q[3] }))) });
+  const pool = (lv, not) => shuffle(PQ.filter((q) => q[0] === LV[lv] && !(not && not.has(q[1]))));
+  // ask a list of questions, then call back with [answer index per question]
+  function ask(Q, label, cb) {
+    const D = HA.zh.disp, ans = []; let n = 0;
+    const show = () => {
+      RUN = show;
+      const q = Q[n];
+      view().innerHTML = '<div class="pl card"><div class="pl-top"><span>' + esc(label) + ' · ' + t('plQ') + ' ' + (n + 1) + '/' + Q.length + '</span><span class="chip">' + q.lv + '</span></div>' +
+        '<div class="pl-bar"><i style="width:' + (n / Q.length * 100) + '%"></i></div>' +
+        '<div class="pl-q zh">' + esc(D(q.q)) + '</div>' +
+        '<div class="pl-opts">' + q.o.map((o, k) => '<button class="pl-o" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b> <span class="zh">' + esc(D(o.x)) + '</span></button>').join('') +
+        '<button class="pl-o idk" data-k="-1">🤷 ' + t('plIdk') + '</button></div></div>';
+      view().querySelectorAll('.pl-o').forEach((b) => (b.onclick = () => { ans[n] = +b.dataset.k; n++; if (n < Q.length) show(); else { RUN = null; cb(Q.map((q, j) => ans[j] >= 0 && q.o[ans[j]].ok), ans); } }));
     };
+    show();
+  }
+  const reviewHTML = (Q, ok, ans) => {
+    const D = HA.zh.disp;
+    return '<details class="pl-rev"><summary>' + t('plReview') + '</summary>' + Q.map((q, j) => '<div class="pl-ri ' + (ok[j] ? 'ok' : 'no') + '"><span class="chip">' + q.lv + '</span> <span class="zh">' + esc(D(q.q)) + '</span><br>' +
+      (ok[j] ? '✅ ' : '❌ ' + (ans[j] >= 0 ? '<s class="zh">' + esc(D(q.o[ans[j]].x)) + '</s> → ' : '')) + '<b class="zh">' + esc(D(q.o.find((o) => o.ok).x)) + '</b><br><small class="muted">' + esc(q.why) + '</small></div>').join('') + '</details>';
+  };
+  // interstitial card between rounds
+  function card(title, body, btn, go) {
+    RUN = () => card(title, body, btn, go);
+    view().innerHTML = '<div class="pl card pl-mid"><h2>' + HA.icon('target') + ' ' + title + '</h2><p>' + body + '</p><button class="btn blue big" id="plNext">' + btn + ' →</button></div>';
+    $('#plNext').onclick = go;
+  }
+  function result(lv, parts, Q, ok, ans) {
+    RUN = null;
+    const prev = S.data.placement;
+    S.data.placement = { lv, score: ok.filter(Boolean).length, of: Q.length, date: Date.now() }; HA.saveData();
+    const per = parts.per ? '<div class="pl-per">' + parts.per.map(([l, c, of]) => '<div><span>' + l + '</span><div class="pl-pb"><i style="width:' + (c / of * 100) + '%" class="' + (c / of >= 0.75 ? 'g' : c / of >= 0.5 ? 'o' : 'r') + '"></i></div><small>' + c + '/' + of + '</small></div>').join('') + '</div>' : '';
+    view().innerHTML = '<a class="back" href="#/">← ' + t('navHome') + '</a><div class="pl card pl-res"><h1>' + t('plDone') + '</h1>' +
+      '<div class="pl-big"><small>' + t('stYour') + '</small><b>' + esc(lvName(lv)) + '</b>' + (prev && prev.lv !== lv && parts.showPrev ? '<span class="pl-chg ' + (lv > prev.lv ? 'up' : 'down') + '">' + esc(lvName(prev.lv)) + ' → ' + esc(lvName(lv)) + '</span>' : '') + '</div>' +
+      per + (parts.note ? '<p class="pl-note">' + parts.note + '</p>' : '') +
+      '<p class="pl-adv">' + t(ADV[lv + 1]) + '</p>' +
+      '<div class="row wrap">' + NEXT[lv + 1].map((x, i) => '<a class="btn ' + (i ? 'ghost' : 'blue') + '" href="' + x[0] + '">' + t(x[1]) + (x[0].startsWith('#/vocab/') ? ' ' + x[0].slice(-1).toUpperCase() : '') + ' →</a>').join('') + '</div>' +
+      '<p class="small muted">✅ ' + t('plSaved') + '</p>' + reviewHTML(Q, ok, ans) + '</div>';
+  }
+  const fmtT = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => o[k]);
+  // full test: 4 random questions per level, then a 5-question check at the level reached
+  function fullTest() {
+    const Q = [].concat(...LV.map((l, i) => pool(i).slice(0, 4))).map(mkQ);
+    ask(Q, t('plR1'), (ok, ans) => {
+      const lv = levelOf(Q, ok);
+      const per = LV.map((l) => [l, Q.filter((q, j) => q.lv === l && ok[j]).length, 4]);
+      if (lv < 0) return result(lv, { per }, Q, ok, ans);
+      card(fmtT(t('plChkH'), { lv: LV[lv] }), fmtT(t('plChkD'), { lv: LV[lv] }), t('plGo'), () => {
+        const V = pool(lv, new Set(Q.map((q) => q.key))).slice(0, 5).map(mkQ);
+        ask(V, fmtT(t('plR2'), { lv: LV[lv] }), (ok2, ans2) => {
+          const c = ok2.filter(Boolean).length, fin = c >= 3 ? lv : lv - 1;
+          result(fin, { per: per.concat([[t('plChk') + ' ' + LV[lv], c, 5]]), note: fmtT(t(c >= 3 ? 'plKeep' : 'plDown'), { c, lv: LV[lv], to: lvName(fin) }) }, Q.concat(V), ok.concat(ok2), ans.concat(ans2));
+        });
+      });
+    });
+  }
+  // retest: 6 questions only at the saved level; 5+ right -> may try the level above; 3 or fewer -> one level down
+  function levelTest(lv) {
+    const Q = pool(lv).slice(0, 6).map(mkQ);
+    ask(Q, fmtT(t('plR3'), { lv: LV[lv] }), (ok, ans) => {
+      const c = ok.filter(Boolean).length;
+      if (c <= 3) return result(lv - 1, { per: [[LV[lv], c, 6]], note: fmtT(t('plDown'), { c, lv: LV[lv], to: lvName(lv - 1) }), showPrev: true }, Q, ok, ans);
+      if (c >= 5 && lv < LV.length - 1) {
+        return card(fmtT(t('plUpH'), { lv: LV[lv], up: LV[lv + 1] }), fmtT(t('plUpD'), { c, up: LV[lv + 1] }), fmtT(t('plUpGo'), { up: LV[lv + 1] }), () => {
+          const U = pool(lv + 1).slice(0, 6).map(mkQ);
+          ask(U, fmtT(t('plR3'), { lv: LV[lv + 1] }), (ok2, ans2) => {
+            const c2 = ok2.filter(Boolean).length, fin = c2 >= 5 ? lv + 1 : lv;
+            result(fin, { per: [[LV[lv], c, 6], [LV[lv + 1], c2, 6]], note: fmtT(t(c2 >= 5 ? 'plUp' : 'plStay'), { c: c2, up: LV[lv + 1], lv: LV[lv] }), showPrev: true }, Q.concat(U), ok.concat(ok2), ans.concat(ans2));
+          });
+        });
+      }
+      result(lv, { per: [[LV[lv], c, 6]], note: fmtT(t('plKeep2'), { c, lv: LV[lv] }), showPrev: true }, Q, ok, ans);
+    });
+  }
+  HA.route(/^\/placement$/, function () {
+    if (RUN) return RUN();
+    const P = S.data.placement, has = P && P.lv >= 0;
+    view().innerHTML = '<a class="back" href="#/">← ' + t('navHome') + '</a><div class="pl card" id="plIntro"><h1>' + HA.icon('target') + ' ' + t('plTitle') + '</h1>' +
+      (has ? '<p>' + fmtT(t('plHas'), { lv: LV[P.lv] }) + '</p><div class="pl-lv">' + LV.map((l, i) => '<span class="' + (i === P.lv ? 'on' : 'off') + '">' + l + '</span>').join('') + '</div>' +
+        '<div class="row wrap"><button class="btn blue big" id="plLevel">' + fmtT(t('plLvGo'), { lv: LV[P.lv] }) + ' →</button><button class="btn ghost" id="plGo">' + t('plFull') + '</button></div>'
+        : '<p class="muted">' + t('plIntro') + '</p><div class="pl-lv">' + LV.map((l) => '<span>' + l + '</span>').join('') + '</div><button class="btn blue big" id="plGo">' + t('plGo') + ' →</button>') +
+      '<p class="small muted pl-why">🛡️ ' + t('plGuess') + '</p></div>';
+    $('#plGo').onclick = fullTest;
+    const lb = $('#plLevel'); if (lb) lb.onclick = () => levelTest(P.lv);
   });
 
   window.addEventListener('hashchange', () => { if (!/^#\/placement/.test(location.hash)) RUN = null; });

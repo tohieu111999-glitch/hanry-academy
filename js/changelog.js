@@ -8,6 +8,7 @@
   const LOG = [
     { v: '2027-01-03', items: [
       { who: 's', go: '#/placement', vi: 'Trang chủ có khối "Bắt đầu từ đây" (4 bước) và bài kiểm tra trình độ 20 câu A1 → C1, làm xong gợi ý nên học tiếp từ đâu.', zh: '首頁新增「從這裡開始」與 20 題程度測驗（A1–C1），測完推薦學習路線。' },
+      { who: 's', go: '#/placement', vi: 'Kiểm tra trình độ chống đoán mò: kho 50 câu lấy ngẫu nhiên, có vòng xác nhận 5 câu ở đúng cấp vừa đạt (sai nhiều thì hạ cấp). Kiểm tra lại chỉ gồm 6 câu ở cấp hiện tại: sai nhiều hạ cấp, đúng gần hết được thử lên cấp trên.', zh: '程度測驗防猜：50 題隨機抽題、同級確認輪（錯多降級）；複測只考目前等級 6 題，錯多降級、幾乎全對可挑戰上一級。' },
       { who: 'a', go: '#/admin', vi: 'Quản trị: đăng thông báo lên đầu trang chủ (có hẹn ngày tự tắt).', zh: '管理：可在首頁頂部發布公告（可設截止日期）。' },
       { who: 'a', go: '#/admin', vi: 'Quản trị: lỗi xảy ra trên máy người dùng được tự ghi lại và gộp theo loại.', zh: '管理：自動收集使用者端的錯誤。' },
     ] },

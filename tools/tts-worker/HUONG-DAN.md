@@ -1,3 +1,14 @@
+# Cách đang dùng: ElevenLabs (không cần Azure)
+
+1. Cloudflare → **Workers & Pages** → `hanry-tts` → **Edit code**: xoá hết, dán toàn bộ `worker.js` mới → **Deploy**.
+2. `hanry-tts` → **Settings** → **Variables and Secrets** → **+ Add**: Type **Secret**, tên `ELEVEN_KEY`, giá trị = API key ElevenLabs (elevenlabs.io → Developers → API Keys) → **Deploy**.
+3. (Nên làm, để không đọc lại câu cũ tốn ký tự) Cloudflare → **R2** → **Create bucket** `hanry-tts-audio`; rồi `hanry-tts` → **Settings** → **Bindings** → **+ Add** → **R2 bucket**: tên biến `AUDIO`, chọn bucket đó → **Deploy**.
+
+Giọng: nữ chính Anna Su, nữ phụ Lucy, nam Kevin Tu (đổi trong bảng `ELEVEN` đầu file `worker.js`). Gói Creator ~247.000 ký tự/tháng; mỗi câu chỉ tốn ký tự lần đầu. Hết hạn mức thì web tự dùng giọng máy.
+
+---
+
+# (Cách cũ) Azure
 # Bật giọng đọc cố định (giọng Đài Loan của Microsoft) cho Hanry Academy
 
 Sau khi làm xong, **mọi chỗ đọc trên web** (từ điển, từ vựng, câu ví dụ, bài đăng, bài giáo viên tải lên, nghe chép, nhập vai…) dùng cùng một giọng Đài Loan cố định:

@@ -253,6 +253,7 @@
     renderPost(P);
   });
   function renderPost(P) {
+    HA.curPost = P;
     const lang = langOf(P);
     const isZh = lang === 'zh';
     const showTr = S.settings.showTrans;

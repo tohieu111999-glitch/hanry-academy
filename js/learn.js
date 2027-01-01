@@ -321,6 +321,7 @@
     scClose: ['Xong', 'Done', '完成', '完成', '完了'],
     scDetail: ['Bài giảng chi tiết (cách đọc, quy tắc, ghép âm)', 'Detailed lessons (tips, rules, combining)', '详细课程（发音要领、规则、拼读）', '詳細課程（發音要領、規則、拼讀）', '詳しいレッスン'],
     scOpen: ['Mở bảng phát âm', 'Open the sound chart', '打开发音表', '打開發音表', '発音表を開く'],
+    scReadTry: ['Đọc thử & chấm điểm', 'Say it & get scored', '跟读评分', '跟讀評分', '発音チェック'],
     scSavedOk: ['Đã lưu phát âm mới', 'Sound saved', '已储存新发音', '已儲存新發音', '保存しました'],
     scEditBtn: ['Chỉnh phát âm', 'Edit sounds', '编辑发音', '編輯發音', '発音を編集'],
     scEditOn: ['Đang chỉnh — bấm để thoát', 'Editing — tap to exit', '编辑中——点此退出', '編輯中——點此退出', '編集中'],
@@ -379,8 +380,9 @@
   }
   // the syllable each tile plays (audio only, not shown): initials with their usual vowel, finals as a whole syllable
   const SAY = { b: 'bo1', p: 'po1', m: 'mo1', f: 'fo1', d: 'de1', t: 'te4', n: 'ne1', l: 'le1', g: 'ge1', k: 'ke4', h: 'he1', j: 'ji1', q: 'qi4', x: 'xi1', z: 'zi1', c: 'ci1', s: 'si1', zh: 'zhi1', ch: 'chi1', sh: 'shi1', r: 'ri4',
-    a: 'a1', ai: 'ai1', ao: 'ao1', an: 'an1', ang: 'ang1', e: 'ge1', ei: 'fei1', en: 'en1', eng: 'deng1', o: 'o1', ou: 'ou1', ong: 'dong1', i: 'yi1', ia: 'ya1', ie: 'ye1', iao: 'yao1', iu: 'diu1', ian: 'yan1', in: 'yin1', iang: 'yang1', ing: 'ying1', iong: 'xiong1',
-    u: 'wu1', ua: 'wa1', uo: 'wo1', uai: 'wai1', ui: 'gui1', uan: 'wan1', un: 'kun1', uang: 'wang1', ueng: 'weng1', 'ü': 'yu1', 'üe': 'yue1', 'üan': 'yuan1', 'ün': 'yun1' };
+    a: 'a1', ai: 'ai1', ao: 'ao1', an: 'an1', ang: 'ang1', e: 'e4', ei: 'ei1', en: 'en1', eng: 'eng1', o: 'o1', ou: 'ou1', ong: 'dong1', i: 'yi1', ia: 'ya1', ie: 'ye1', iao: 'yao1', iu: 'you1', ian: 'yan1', in: 'yin1', iang: 'yang1', ing: 'ying1', iong: 'yong1',
+    u: 'wu1', ua: 'wa1', uo: 'wo1', uai: 'wai1', ui: 'wei1', uan: 'wan1', un: 'wen1', uang: 'wang1', ueng: 'weng1', 'ü': 'yu1', 'üe': 'yue1', 'üan': 'yuan1', 'ün': 'yun1' };
+  const sylFor = (k) => (SAY[k] ? SAY[k] : /^t\d$/.test(k) ? 'ma' + k[1] : k === 'er' ? 'er2' : '');
   function playDefault(k) {
     if (SAY[k]) { const m = SAY[k].match(/^(.+)(\d)$/); playSyl(m[1], +m[2]); return; }
     if (/^t\d$/.test(k)) { const tn = +k[1]; if (tn < 5) playSyl('ma', tn); else say(['吗']); return; }
@@ -417,12 +419,14 @@
       let h;
       if (/^t\d$/.test(k)) { const it = TONES[+k[1] - 1]; h = '<b class="sc-big ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><div><p>' + esc(vi() ? it[3] : it[4]) + '</p><span class="sc-ex" data-ex="' + esc(it[1]) + '">' + HA.icon('sound') + ' <b class="zh">' + esc(Z.disp(it[1])) + '</b> ' + esc(exPhon(it[2])) + '</span></div>'; }
       else { const it = info(k); h = '<b class="sc-big ' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><div><small class="muted">' + esc(small(k)) + '</small><p>' + esc(vi() ? it[3] : it[4]) + '</p><span class="sc-ex" data-ex="' + esc(it[1]) + '">' + HA.icon('sound') + ' ' + t('scExample') + ': <b class="zh">' + esc(Z.disp(it[1])) + '</b> ' + esc(exPhon(it[2])) + '</span></div>'; }
+      if (HA.speakCheck && sylFor(k)) h = h.replace(/<\/div>$/, '<button class="btn sm green sc-read" data-skread="' + esc(k) + '">' + HA.icon('mic') + ' ' + t('scReadTry') + '</button></div>');
       sheet.innerHTML = '<button class="sc-x" data-close>✕</button>' + h; sheet.hidden = false; sheet.classList.remove('in'); void sheet.offsetWidth; sheet.classList.add('in');
     };
     view().onclick = (e) => {
       const m = e.target.closest('#scMode button'); if (m) { S.settings.phon = m.dataset.v; HA.saveSettings(); HA.refresh(); return; }
       if (e.target.closest('#scEdit')) { scEdit = !scEdit; HA.dispatch(true); return; }
       const tl = e.target.closest('[data-sk]'); if (tl) { if (scEdit) { editSound(tl.dataset.sk); return; } playKey(tl.dataset.sk); show(tl.dataset.sk); return; }
+      const rd = e.target.closest('[data-skread]'); if (rd) { const k = rd.dataset.skread; HA.speakCheck([{ syl: sylFor(k), label: big(k), play: () => playKey(k) }], { onScore: (sc) => sc && setLv(k, sc.pct >= 85 ? 1 : sc.pct < 50 ? -1 : 0) }); return; }
       const ex = e.target.closest('[data-ex]'); if (ex) { say([ex.dataset.ex]); return; }
       if (e.target.closest('[data-close]')) { sheet.hidden = true; HA.ui.$$('.sc-t.on').forEach((x) => x.classList.remove('on')); return; }
       if (e.target.closest('#scGo')) practice();

@@ -73,7 +73,7 @@
     const disp = HA.state.settings.script === 't' ? trad : w;
     const other = HA.state.settings.script === 't' ? w : trad;
     let h = '<div class="wc-head"><span class="wc-zh zh">' + ui.esc(disp) + '</span>' + (other !== disp ? '<span class="wc-alt zh">' + ui.esc(other) + '</span>' : '') +
-      '<button class="icon-btn" data-act="speak" data-w="' + ui.esc(w) + '" title="🔊">🔊</button></div>' +
+      '<button class="icon-btn" data-act="speak" data-w="' + ui.esc(w) + '" title="🔊">🔊</button>' + (HA.speakCheck ? '<button class="icon-btn" data-mic="' + ui.esc(w) + '" title="🎤">🎤</button>' : '') + '</div>' +
       '<div class="wc-py">' + ui.esc(Z.phon(py)) + (HA.state.settings.phon === 'zhuyin' ? ' <small>' + ui.esc(py) + '</small>' : '') + (hv ? ' · <span class="wc-hv">' + ui.esc(hv.toUpperCase()) + '</span>' : '') + '</div>';
     const means = [];
     if (cur) means.push('<li>' + (cur.pos ? '<em class="pos">' + ui.esc(ui.posLabel(cur.pos)) + '</em> ' : '') + ui.esc(ui.meaningOf(cur)) + '</li>');
@@ -144,7 +144,7 @@
     const src = ctx.dataset.src;
     if (!src || src === el.dataset.w) return '';
     const tr = ctx.dataset.tr;
-    return '<div class="wc-sec wc-sent"><div class="row between"><b>📝 ' + HA.t('sentMeaning') + '</b><button class="icon-btn" data-act="speak" data-lang="' + lang + '" data-w="' + ui.esc(src) + '">🔊</button></div>' +
+    return '<div class="wc-sec wc-sent"><div class="row between"><b>📝 ' + HA.t('sentMeaning') + '</b><span><button class="icon-btn" data-act="speak" data-lang="' + lang + '" data-w="' + ui.esc(src) + '">🔊</button>' + (lang === 'zh' && HA.speakCheck ? '<button class="icon-btn" data-mic="' + ui.esc(src) + '">🎤</button>' : '') + '</span></div>' +
       '<div data-fill="sent" data-src="' + ui.esc(src) + '">' + (tr ? ui.esc(tr) : '<span class="muted">' + HA.t('translating') + '</span>') + '</div>' +
       (tr ? '' : '') + '</div>';
   }

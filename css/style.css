@@ -1440,3 +1440,51 @@ kbd { font: 500 .72rem var(--font); border: 1px solid var(--line2); border-radiu
 .cl-txt { flex: 1; font-size: .92rem; line-height: 1.45; } .cl-go { color: var(--muted); font-size: 1.3rem; line-height: 1; }
 .cl .row { justify-content: center; gap: 8px; }
 .cl-page { max-width: 760px; }
+/* exam center */
+.ex-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ex-search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; position: relative; } .ex-search .ic { position: absolute; left: 12px; opacity: .55; } .ex-search input { padding-left: 38px; }
+.ex-filters { display: flex; gap: 8px; flex-wrap: wrap; } .ex-filters .seg button { font-size: .82rem; padding: 6px 10px; }
+.ex-links { display: flex; gap: 8px; } .ex-links .badge { background: #ff4b4b; color: #fff; border-radius: 99px; padding: 0 7px; font-size: .75rem; margin-left: 4px; }
+.ex-st { flex: none; font-size: .72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; margin-right: 6px; } .ex-st.draft { background: #fff4e6; color: #e8590c; } .ex-st.done { background: #ebfbee; color: #2b8a3e; }
+.ex-resume { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: #fff4e6; border: 1px solid #ffd8a8; margin: 10px 0; }
+.ex-resume > div { flex: 1; display: flex; flex-direction: column; } .ex-resume small { color: #a0522d; }
+[data-theme="dark"] .ex-resume { background: #3b2a16; border-color: #6b4a22; }
+.ex-hist { margin-top: 14px; } .ex-hbars { display: flex; gap: 8px; align-items: flex-end; height: 120px; margin-top: 8px; }
+.ex-hb { flex: 1; max-width: 54px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font-size: .68rem; }
+.ex-hb i { width: 100%; border-radius: 8px 8px 3px 3px; display: block; } .ex-hb i.g { background: #58cc02; } .ex-hb i.o { background: #ff9600; } .ex-hb i.r { background: #ff4b4b; }
+.ex-hb small { font-weight: 800; order: -1; } .ex-hb span { color: var(--muted); }
+.ex-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
+.ex-nav { position: sticky; top: 76px; background: var(--card,#fff); border: 1px solid var(--line,#e5e5e5); border-radius: 18px; padding: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.06); max-height: calc(100vh - 96px); overflow: auto; }
+.ex-nav-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; } .ex-nav-h .ex-timer { position: static; margin: 0; font-weight: 800; }
+.ex-nav-t { display: none; }
+.ex-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ex-grid button { aspect-ratio: 1; border-radius: 10px; border: 1.5px solid var(--line,#ddd); background: var(--card,#fff); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; color: inherit; position: relative; }
+.ex-grid button.a { background: #1cb0f6; border-color: #1cb0f6; color: #fff; }
+.ex-grid button.f::after { content: ''; position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff9600; border: 2px solid var(--card,#fff); }
+.ex-grid button.ok { background: #58cc02; border-color: #58cc02; color: #fff; } .ex-grid button.no { background: #ff4b4b; border-color: #ff4b4b; color: #fff; } .ex-grid button.bl { background: var(--soft); color: var(--muted); }
+.ex-leg { display: flex; gap: 10px; margin: 10px 0 6px; } .ex-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; } .ex-leg i.a { background: #1cb0f6; } .ex-leg i.f { background: #ff9600; border-radius: 50%; }
+#exSavedTag { margin-bottom: 8px; }
+.q { position: relative; } .ex-flag { float: right; border: 1px solid var(--line,#ddd); background: var(--card,#fff); border-radius: 99px; padding: 3px 10px; font-size: .75rem; cursor: pointer; color: var(--muted); filter: grayscale(1); }
+.ex-flag.on { filter: none; background: #fff4e6; border-color: #ff9600; color: #e8590c; font-weight: 700; }
+.graded .ex-flag { display: none; }
+.q.hl { animation: exHl 1.2s; } @keyframes exHl { 0%, 40% { box-shadow: 0 0 0 3px #1cb0f6; border-radius: 12px; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.ex-rep { border: 0; background: none; color: var(--muted); font-size: .75rem; cursor: pointer; text-decoration: underline; margin-left: 6px; }
+.ex-result { text-align: left; }
+.exr-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.exr-big { font-size: 2rem; font-weight: 900; } .exr-big.g { color: #2b8a3e; } .exr-big.o { color: #e8590c; } .exr-big.r { color: #e03131; }
+.exr-chips { display: flex; gap: 6px; flex-wrap: wrap; } .exr-chips span { padding: 4px 10px; border-radius: 99px; background: var(--soft); font-size: .82rem; font-weight: 700; } .exr-chips .g { color: #2b8a3e; } .exr-chips .r { color: #e03131; }
+.exr-bars { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+.exr-track { height: 10px; border-radius: 10px; background: var(--soft); overflow: hidden; margin-top: 4px; } .exr-track i { display: block; height: 100%; border-radius: 10px; animation: exGrow .9s ease-out; }
+.exr-track i.g { background: #2f9e6b; } .exr-track i.o { background: #f0a23b; } .exr-track i.r { background: #ff6b6b; }
+@keyframes exGrow { from { width: 0 !important; } }
+.exr-adv { border-top: 1px solid var(--line,#eee); padding-top: 12px; margin: 12px 0; } .exr-adv ul { margin: 6px 0 0 18px; padding: 0; }
+@media (max-width: 900px) {
+  .ex-layout { grid-template-columns: 1fr; }
+  .ex-nav { position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); top: auto; z-index: 60; max-height: 46px; overflow: hidden; padding: 8px 12px; transition: max-height .3s; }
+  .ex-nav.open { max-height: 70vh; overflow: auto; }
+  .ex-nav-t { display: inline-grid; } .ex-nav.open .ex-nav-t { transform: rotate(180deg); }
+  .ex-grid { grid-template-columns: repeat(8, 1fr); }
+}
+.ex-filters .seg button { white-space: nowrap; }
+button.unit-item { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+button.unit-item .ui-text { flex: 1; }

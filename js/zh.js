@@ -524,6 +524,7 @@
   };
   CV.zh = CV.zht;   // the site teaches Taiwan Mandarin: one fixed Taiwan voice for both scripts
   ZH.cloud = { url: (function () { try { return JSON.parse(localStorage.getItem('ha_tts_url') || '""'); } catch (e) { return ''; } })(), warned: false };
+  ZH.DEFAULT_TTS = 'https://hanry-tts.tohieu111999.workers.dev';
   ZH.setTtsUrl = function (u) { u = String(u || '').trim().replace(/\/+$/, ''); ZH.cloud.url = u; try { localStorage.setItem('ha_tts_url', JSON.stringify(u)); } catch (e) {} };
   ZH.ttsUrlFor = (text, voice) => ZH.cloud.url + '/?v=' + encodeURIComponent(voice) + '&t=' + encodeURIComponent(text);
   function cloudGender(name, n) {
@@ -570,8 +571,10 @@
       a.onended = () => { if (tok === speakToken) setTimeout(next, queue.length > 1 ? 250 : 0); };
       a.onerror = () => {
         if (tok !== speakToken) return;
-        if (!ZH.cloud.warned) { ZH.cloud.warned = true; HA.ui && HA.ui.toast(HA.t('ttsFail'), 'bad'); }
-        setTimeout(next, 50);
+        // server not ready / offline: fall back to the device voice for the rest of this visit
+        ZH.cloud.down = true;
+        const rest = queue.slice(i - 1).map((x) => x.p).join('');
+        ZH.speak(rest, Object.assign({}, opts, { cast: undefined }));
       };
       opts.onphrase && opts.onphrase(it.p, i - 1);
       const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
@@ -585,7 +588,7 @@
     opts = opts || {};
     let lang = opts.lang || 'zh';
     if (lang === 'zh' && HA.state && HA.state.settings.script === 't') lang = 'zht';
-    if (ZH.cloud.url && CV[lang]) { ZH.stop(); return cloudSpeak((lang === 'zh' || lang === 'zht') ? ZH.ttsText(text) : text, lang, opts, lang === 'zh' || lang === 'zht'); }
+    if (ZH.cloud.url && !ZH.cloud.down && CV[lang]) { ZH.stop(); return cloudSpeak((lang === 'zh' || lang === 'zht') ? ZH.ttsText(text) : text, lang, opts, lang === 'zh' || lang === 'zht'); }
     if (!window.speechSynthesis) { HA.ui.toast(HA.t('noTts')); return; }
     ZH.stop();
     const tok = speakToken;

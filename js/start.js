@@ -288,7 +288,8 @@
   // the fixed voice server chosen by the admin (settings/tts), remembered locally for the next visit
   (function loadTts(n) {
     if (!HA.api || !HA.api.getTts) { if (n < 40) setTimeout(() => loadTts(n + 1), 250); return; }
-    HA.api.getTts().then((x) => HA.zh.setTtsUrl((x && x.url) || '')).catch(() => {});
+    // no admin choice saved yet → the site's own server; an empty address saved by the admin turns it off
+    HA.api.getTts().then((x) => HA.zh.setTtsUrl(x && typeof x.url === 'string' ? x.url : HA.zh.DEFAULT_TTS)).catch(() => {});
   })(0);
 
   /* ---------- automatic error reports ---------- */
@@ -338,10 +339,11 @@
     };
     const tb = document.createElement('div'); tb.className = 'card wide'; tb.id = 'ttsAdm'; grid.insertBefore(tb, eb.nextSibling);
     const drawTts = async () => {
-      const cur = ((await HA.api.getTts().catch(() => null)) || {}).url || '';
+      const x = await HA.api.getTts().catch(() => null);
+      const cur = x && typeof x.url === 'string' ? x.url : HA.zh.DEFAULT_TTS;
       tb.innerHTML = '<h3>🔊 ' + t('ttsH') + '</h3><p class="small muted">' + t('ttsD') + '</p>' +
         '<p class="small">' + (cur ? '<span class="chip good">' + t('ttsOn') + '</span> <code>' + esc(cur) + '</code>' : '<span class="muted">' + t('ttsNone') + '</span>') + '</p>' +
-        '<div class="row wrap"><input class="input" id="ttsUrl" style="flex:1;min-width:260px" placeholder="https://hanry-tts.ten-cua-anh.workers.dev" value="' + esc(cur) + '">' +
+        '<div class="row wrap"><input class="input" id="ttsUrl" style="flex:1;min-width:260px" placeholder="https://hanry-tts.tohieu111999.workers.dev" value="' + esc(cur) + '">' +
         '<button class="btn ghost" id="ttsTest">▶ ' + t('ttsTest') + '</button><button class="btn green" id="ttsSave">' + t('ttsSave') + '</button>' + (cur ? '<button class="btn ghost" id="ttsOff">' + t('ttsOff') + '</button>' : '') + '</div>';
       const val = () => tb.querySelector('#ttsUrl').value.trim().replace(/\/+$/, '');
       const check = async (u) => { const r = await fetch(u + '/?ping=1&t=a').catch(() => null); return r && r.ok; };

@@ -16,7 +16,7 @@ const VOICES = new Set([
   'ja-JP-NanamiNeural', 'ja-JP-KeitaNeural', 'ko-KR-SunHiNeural', 'ko-KR-InJoonNeural',
   'fr-FR-DeniseNeural', 'fr-FR-HenriNeural', 'de-DE-KatjaNeural', 'de-DE-ConradNeural',
 ]);
-const DEFAULT_ALLOWED = 'https://tohieu111999-glitch.github.io,http://localhost,http://127.0.0.1';
+const DEFAULT_ALLOWED = 'https://tohieu111999-glitch.github.io,http://localhost,http://127.0.0.1';  // add more with the ALLOWED variable
 const MAX = 400;
 const xml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
@@ -44,6 +44,8 @@ export default {
     if (!VOICES.has(voice)) return new Response('unknown voice', { status: 400, headers: cors });
     if (!text || text.length > MAX) return new Response('text length 1..' + MAX, { status: 400, headers: cors });
     if (url.searchParams.has('ping')) return new Response('ok', { headers: cors });
+
+    if (!env.AZURE_KEY || !env.AZURE_REGION) return new Response('not configured: set AZURE_KEY and AZURE_REGION', { status: 503, headers: cors });
 
     const key = voice + '/' + (await sha(text)) + '.mp3';
     const head = Object.assign({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000, immutable' }, cors);

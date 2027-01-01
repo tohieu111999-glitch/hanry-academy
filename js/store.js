@@ -105,7 +105,9 @@
       bk = bk || HA.nb.active();
       if (!item || !item.w || HA.nb.has(item.w, bk)) return false;
       const now = Date.now(), d = D();
-      d.notebook.unshift({ w: item.w, lang: item.lang || 'zh', p: item.p || '', m: item.m || '', vi: item.vi || '', en: item.en || '', added: now, box: 0, due: today(), bk, ts: now });
+      const it = { w: item.w, lang: item.lang || 'zh', p: item.p || '', m: item.m || '', vi: item.vi || '', en: item.en || '', added: now, box: 0, due: today(), bk, ts: now };
+      if (item.ex) { it.ex = String(item.ex).slice(0, 200); it.exv = String(item.exv || '').slice(0, 200); }
+      d.notebook.unshift(it);
       delete d.nbDel[bk + '\u0001' + item.w];
       changed(); return true;
     },

@@ -81,10 +81,13 @@
           (scores[pos] && state !== 'listen' ? '<button class="btn ghost sm" data-rp="mic">↻ ' + t('rpRetry') + '</button><button class="btn blue sm" data-rp="next">' + t('rpNext') + ' →</button>' : '<button class="btn ghost sm" data-rp="next">' + t('dcSkip') + '</button>') + '</div></div>' : '');
       const ch = $('#rpChat', box); ch.scrollTop = ch.scrollHeight;
     };
+    // one cast for the whole scene, so each character keeps their own (male / female) voice
+    const cast = Z.newCast(HA.state.settings.script === 't' ? 'zht' : 'zh');
+    const voiced = (x) => (x.sp && /^(?:[一-鿿]{1,4}|[A-Z])$/.test(x.sp) ? x.sp + '：' : '') + x.zh;
     const say = (x, done) => {
       const full = P.text[x.i] && P.text[x.i].zh === x.zh;
-      if (HA.feed && HA.feed.speakPara && full) HA.feed.speakPara(P, x.i, { onend: done, onerror: done });
-      else Z.speak(x.zh, { onend: done });
+      if (full && P.audio > x.i && HA.feed && HA.feed.speakPara) HA.feed.speakPara(P, x.i, { onend: done, onerror: done });
+      else Z.speak(voiced(x), { onend: done, onerror: done, cast });
     };
     const step = () => {
       if (!alive) return;

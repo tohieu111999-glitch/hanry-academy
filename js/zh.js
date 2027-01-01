@@ -379,7 +379,7 @@
   let voices = [];
   function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; document.dispatchEvent(new CustomEvent('ha:voices')); }
   if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-  ZH.canSpeak = () => !!window.speechSynthesis;
+  ZH.canSpeak = () => !!(ZH.cloud && ZH.cloud.url) || !!window.speechSynthesis;
   // Rank voices: neural/natural/online voices sound far less robotic than legacy desktop voices
   function score(v, want) {
     let s = 0;
@@ -447,7 +447,7 @@
   const MALE = /yunxi|yunjian|yunyang|yunye|yunze|yunfeng|yunhao|yunjhe|zhiwei|kangkang|danny|male(?!.*female)|男/i;
   const genderOf = (v) => (MALE.test(v.name) && !FEMALE.test(v.name) ? 'm' : FEMALE.test(v.name) ? 'f' : (/google/i.test(v.name) ? 'f' : '?'));
   const FEM_NAME = /她|女|小姐|太太|媽|姐|妹|阿姨|奶奶|婆|老闆娘|美|婷|玲|雅|靜|晴|璇|純|如|真|英|芳|華|珍|琪|娟|家家|安安|曉/;
-  const MALE_NAME = /他|男|先生|爸|哥|弟|叔|伯|爺|公公|偉|哲|傑|凱|豪|明|廷|強|志|剛|軍|遠/;
+  const MALE_NAME = /他|男|先生|爸|哥|弟|叔|伯|爺|公公|偉|哲|傑|凱|豪|明|廷|強|志|剛|軍|遠|衛|大衛|文|俊|宏|勇|龍|翔|峰|建|國|安迪|湯姆|老闆(?!娘)/;
   // Cast: narrator + up to several characters, each with a voice and pitch. Shared across paragraphs of one text.
   ZH.newCast = function (lang) {
     const list = ZH.voicesFor(lang);
@@ -514,13 +514,82 @@
     return out.reduce((a, x) => { const p = a[a.length - 1]; if (p && p.who === x.who) p.t += x.t; else a.push(x); return a; }, []);
   };
 
+  /* ---------- Fixed cloud voice (Azure neural voices through our own server, tools/tts-worker) ----------
+     When the admin has set the server address, every reading uses it and the device voice is never used. */
+  const CV = {
+    zht: { f: ['zh-TW-HsiaoChenNeural', 'zh-TW-HsiaoYuNeural'], m: ['zh-TW-YunJheNeural'] },
+    vi: { f: ['vi-VN-HoaiMyNeural'], m: ['vi-VN-NamMinhNeural'] }, en: { f: ['en-US-JennyNeural'], m: ['en-US-GuyNeural'] },
+    ja: { f: ['ja-JP-NanamiNeural'], m: ['ja-JP-KeitaNeural'] }, ko: { f: ['ko-KR-SunHiNeural'], m: ['ko-KR-InJoonNeural'] },
+    fr: { f: ['fr-FR-DeniseNeural'], m: ['fr-FR-HenriNeural'] }, de: { f: ['de-DE-KatjaNeural'], m: ['de-DE-ConradNeural'] },
+  };
+  CV.zh = CV.zht;   // the site teaches Taiwan Mandarin: one fixed Taiwan voice for both scripts
+  ZH.cloud = { url: (function () { try { return JSON.parse(localStorage.getItem('ha_tts_url') || '""'); } catch (e) { return ''; } })(), warned: false };
+  ZH.DEFAULT_TTS = 'https://hanry-tts.tohieu111999.workers.dev';
+  ZH.setTtsUrl = function (u) { u = String(u || '').trim().replace(/\/+$/, ''); ZH.cloud.url = u; try { localStorage.setItem('ha_tts_url', JSON.stringify(u)); } catch (e) {} };
+  ZH.ttsUrlFor = (text, voice) => ZH.cloud.url + '/?v=' + encodeURIComponent(voice) + '&t=' + encodeURIComponent(text);
+  function cloudGender(name, n) {
+    if (/^(男|B)$/.test(name)) return 'm'; if (/^(女|A)$/.test(name)) return 'f';
+    if (MALE_NAME.test(name) && !FEM_NAME.test(name)) return 'm'; if (FEM_NAME.test(name)) return 'f';
+    return n % 2 ? 'm' : 'f';
+  }
+  function cloudVoice(cast, lang, who) {
+    const V = CV[lang]; cast.cv = cast.cv || { roles: {}, n: 0, nf: 0, nm: 0 };
+    if (!who) return V.f[0];
+    if (cast.cv.roles[who]) return cast.cv.roles[who];
+    const g = cloudGender(who, cast.cv.n++);
+    const v = g === 'm' ? V.m[cast.cv.nm++ % V.m.length] : V.f[cast.cv.nf++ % V.f.length];
+    return (cast.cv.roles[who] = v);
+  }
+  // sentences of at most ~180 characters, so long paragraphs start quickly and stay under the server limit
+  function chunks(t) {
+    const out = []; let cur = '';
+    (String(t).match(/[^。！？!?\n]+[。！？!?」”]*|\n/g) || [String(t)]).forEach((x) => {
+      x = x.trim(); if (!x) return;
+      if ((cur + x).length > 180 && cur) { out.push(cur); cur = ''; }
+      while (x.length > 180) { out.push(x.slice(0, 180)); x = x.slice(180); }
+      cur += x;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function cloudSpeak(text, lang, opts, isZh) {
+    const tok = speakToken;
+    const st = HA.state ? HA.state.settings : {};
+    const rate = Math.min(1.5, Math.max(0.5, (opts.rate || st.rate || 0.9) / 0.9));
+    const cast = opts.cast || {};
+    const segs = isZh && String(text).length > 6 ? ZH.parseDialog(text) : [{ t: text, who: null }];
+    const queue = [];
+    segs.forEach((sg) => chunks(sg.t).forEach((c) => queue.push({ p: c, v: cloudVoice(cast, lang, sg.who) })));
+    const mk = (it) => { const a = new Audio(); a.preload = 'auto'; a.src = ZH.ttsUrlFor(it.p, it.v); return a; };
+    let i = 0, nextA = queue[0] ? mk(queue[0]) : null;
+    const next = () => {
+      if (tok !== speakToken) return;
+      if (i >= queue.length) { opts.onend && opts.onend(); return; }
+      const it = queue[i++];
+      const a = nextA; nextA = queue[i] ? mk(queue[i]) : null;   // fetch the next sentence while this one plays
+      player = a; a.playbackRate = rate; a.preservesPitch = true;
+      a.onended = () => { if (tok === speakToken) setTimeout(next, queue.length > 1 ? 250 : 0); };
+      a.onerror = () => {
+        if (tok !== speakToken) return;
+        // server not ready / offline: fall back to the device voice for the rest of this visit
+        ZH.cloud.down = true;
+        const rest = queue.slice(i - 1).map((x) => x.p).join('');
+        ZH.speak(rest, Object.assign({}, opts, { cast: undefined }));
+      };
+      opts.onphrase && opts.onphrase(it.p, i - 1);
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    };
+    next();
+  }
+
   // speak(text, rateOrOpts) ; opts: {rate, lang, onend, onphrase, cast}
   ZH.speak = function (text, opts) {
-    if (!window.speechSynthesis) { HA.ui.toast(HA.t('noTts')); return; }
     if (typeof opts === 'number') opts = { rate: opts };
     opts = opts || {};
     let lang = opts.lang || 'zh';
     if (lang === 'zh' && HA.state && HA.state.settings.script === 't') lang = 'zht';
+    if (ZH.cloud.url && !ZH.cloud.down && CV[lang]) { ZH.stop(); return cloudSpeak((lang === 'zh' || lang === 'zht') ? ZH.ttsText(text) : text, lang, opts, lang === 'zh' || lang === 'zht'); }
+    if (!window.speechSynthesis) { HA.ui.toast(HA.t('noTts')); return; }
     ZH.stop();
     const tok = speakToken;
     const st = HA.state ? HA.state.settings : {};

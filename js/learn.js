@@ -383,8 +383,12 @@
     a: 'a1', ai: 'ai1', ao: 'ao1', an: 'an1', ang: 'ang1', e: 'e4', ei: 'ei1', en: 'en1', eng: 'eng1', o: 'o1', ou: 'ou1', ong: 'ong1', i: 'yi1', ia: 'ya1', ie: 'ye1', iao: 'yao1', iu: 'iu1', ian: 'yan1', in: 'yin1', iang: 'yang1', ing: 'ying1', iong: 'iong1',
     u: 'wu1', ua: 'wa1', uo: 'wo1', uai: 'wai1', ui: 'ui1', uan: 'wan1', un: 'un1', uang: 'wang1', ueng: 'weng1', 'ü': 'yu1', 'üe': 'yue1', 'üan': 'yuan1', 'ün': 'yun1' };
   const sylFor = (k) => (SAY[k] ? SAY[k] : /^t\d$/.test(k) ? 'ma' + k[1] : k === 'er' ? 'er2' : '');
+  // the chart plays only the public-domain pinyin pack (data/audio/py, see data/audio/py/SOURCE.txt)
+  const pyPlay = (name, fb) => Z.playFile('data/audio/py/' + name + '.mp3', { onerror: fb });
   function playDefault(k) {
-    if (SAY[k]) { const m = SAY[k].match(/^(.+)(\d)$/); playSyl(m[1], +m[2]); return; }
+    if (SAY[k]) { const m = SAY[k].match(/^(.+)(\d)$/); pyPlay(SAY[k], () => playSyl(m[1], +m[2])); return; }
+    if (/^t\d$/.test(k)) { pyPlay('ma' + k[1], () => (k[1] < 5 ? playSyl('ma', +k[1]) : say(['吗']))); return; }
+    if (k === 'er') { pyPlay('er2', () => say([nameOf(k)])); return; }
     if (/^t\d$/.test(k)) { const tn = +k[1]; if (tn < 5) playSyl('ma', tn); else say(['吗']); return; }
     const n = nameOf(k); if (n) say([n]); else say([info(k)[1]]);
   }

@@ -6,6 +6,9 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-02', items: [
+      { who: 's', go: '#/learn/sounds', vi: 'Bảng phát âm: ong, iu, iong, ui, un giờ đọc đúng vần (ōng, iū, iōng, uī, ūn), không kèm phụ âm đầu.', zh: '發音表：ong、iu、iong、ui、un 改為只念韻母。' },
+    ] },
     { v: '2027-01-01', items: [
       { who: 's', go: '#/learn/sounds', vi: 'Tự chấm phát âm: bấm 🎤 rồi đọc, máy chấm từng chữ (xanh đúng, cam gần đúng, đỏ sai) và cho điểm %. Có ở bảng phát âm, thẻ từ, từng câu và "Luyện đọc cả bài".', zh: '朗讀自動評分：按 🎤 朗讀，逐字標示（綠＝正確、橘＝接近、紅＝錯誤）並給分數。' },
       { who: 's', go: '#/learn/sounds', vi: 'Cách đọc mới cho từng ô trong bảng phát âm (b = bō, p = pō… a = ā, ü = yū…).', zh: '發音表每一格改用新的示範讀音（ㄅ＝bō…）。' },

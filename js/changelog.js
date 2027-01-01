@@ -6,8 +6,14 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-04', items: [
+      { who: 's', go: '#/post/hoi-thoai-hen-xem-phim', vi: 'Bài hội thoại có nút "Nhập vai": chọn một vai, máy đọc vai kia, tới lượt mình thì đọc và được chấm từng câu.', zh: '對話課新增「角色扮演」：選一個角色，系統念另一角，輪到你時朗讀並逐句評分。' },
+      { who: 's', go: '#/post/hoi-thoai-quan-ca-phe', vi: 'Mọi bài đọc tiếng Trung có nút "Nghe chép": nghe từng câu, gõ lại bằng chữ Hán hoặc pinyin, chấm từng chữ xanh – cam – đỏ.', zh: '每篇中文課新增「聽寫」：逐句聽寫，可打漢字或拼音，逐字標示對錯。' },
+      { who: 's', go: '#/post/hoi-thoai-quan-ca-phe', vi: 'Thêm 2 bài hội thoại: Ở quán cà phê (A1), Rủ bạn đi xem phim (A2).', zh: '新增兩篇對話：在咖啡店（A1）、約朋友看電影（A2）。' },
+    ] },
     { v: '2027-01-03', items: [
       { who: 's', go: '#/placement', vi: 'Trang chủ có khối "Bắt đầu từ đây" (4 bước) và bài kiểm tra trình độ 20 câu A1 → C1, làm xong gợi ý nên học tiếp từ đâu.', zh: '首頁新增「從這裡開始」與 20 題程度測驗（A1–C1），測完推薦學習路線。' },
+      { who: 's', go: '#/placement', vi: 'Kiểm tra trình độ chống đoán mò: kho 50 câu lấy ngẫu nhiên, có vòng xác nhận 5 câu ở đúng cấp vừa đạt (sai nhiều thì hạ cấp). Kiểm tra lại chỉ gồm 6 câu ở cấp hiện tại: sai nhiều hạ cấp, đúng gần hết được thử lên cấp trên.', zh: '程度測驗防猜：50 題隨機抽題、同級確認輪（錯多降級）；複測只考目前等級 6 題，錯多降級、幾乎全對可挑戰上一級。' },
       { who: 'a', go: '#/admin', vi: 'Quản trị: đăng thông báo lên đầu trang chủ (có hẹn ngày tự tắt).', zh: '管理：可在首頁頂部發布公告（可設截止日期）。' },
       { who: 'a', go: '#/admin', vi: 'Quản trị: lỗi xảy ra trên máy người dùng được tự ghi lại và gộp theo loại.', zh: '管理：自動收集使用者端的錯誤。' },
     ] },

@@ -1,5 +1,382 @@
 [
  {
+  "id": "hoi-thoai-quan-ca-phe",
+  "subject": "zh",
+  "lang": "zh",
+  "kind": "dialogue",
+  "emoji": "☕",
+  "title": {
+   "zh": "在咖啡店",
+   "vi": "Ở quán cà phê",
+   "en": ""
+  },
+  "level": 1,
+  "levelCode": "A1",
+  "exam": "TOCFL",
+  "author": "Hanry Academy",
+  "authorRole": "admin",
+  "sourceType": "self",
+  "visibility": "public",
+  "official": true,
+  "text": [
+   {
+    "sp": "店員",
+    "zh": "歡迎光臨！請問您要喝什麼？",
+    "vi": "Xin chào quý khách! Xin hỏi anh muốn uống gì?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "小明",
+    "zh": "我要一杯熱拿鐵。",
+    "vi": "Tôi muốn một ly latte nóng.",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "店員",
+    "zh": "好的。您要大杯還是中杯？",
+    "vi": "Vâng. Anh muốn ly lớn hay ly vừa?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "小明",
+    "zh": "中杯，謝謝。多少錢？",
+    "vi": "Ly vừa, cảm ơn. Bao nhiêu tiền?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "店員",
+    "zh": "一百二十塊。內用還是外帶？",
+    "vi": "Một trăm hai mươi đồng. Dùng tại quán hay mang đi?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "小明",
+    "zh": "外帶。可以用手機付錢嗎？",
+    "vi": "Mang đi. Có thể trả bằng điện thoại không?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "店員",
+    "zh": "可以。請稍等，馬上好。",
+    "vi": "Được ạ. Xin chờ một chút, có ngay.",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "小明",
+    "zh": "好，謝謝你！",
+    "vi": "Được, cảm ơn bạn!",
+    "en": "",
+    "indent": false
+   }
+  ],
+  "trSource": "self",
+  "questions": [
+   {
+    "type": "mc",
+    "cat": "認知題 – Nhận biết",
+    "q": "小明要喝什麼？",
+    "o": [
+     "冰咖啡",
+     "熱拿鐵",
+     "紅茶",
+     "果汁"
+    ],
+    "a": 1,
+    "why": "小明說：我要一杯熱拿鐵。"
+   },
+   {
+    "type": "mc",
+    "cat": "理解題 – Thông hiểu",
+    "q": "小明要怎麼付錢？",
+    "o": [
+     "用現金",
+     "用信用卡",
+     "用手機",
+     "還沒付"
+    ],
+    "a": 2,
+    "why": "小明問：可以用手機付錢嗎？店員說可以。"
+   }
+  ],
+  "vocab": [
+   {
+    "w": "歡迎光臨",
+    "p": "huān yíng guāng lín",
+    "vi": "Chào mừng quý khách",
+    "note": "Câu chào của nhân viên khi khách vào cửa hàng",
+    "ex": [
+     "歡迎光臨，請進！",
+     "Chào mừng quý khách, mời vào!"
+    ]
+   },
+   {
+    "w": "杯",
+    "p": "bēi",
+    "vi": "ly, cốc (lượng từ)",
+    "note": "一杯咖啡 = một ly cà phê",
+    "ex": [
+     "我想喝一杯茶。",
+     "Tôi muốn uống một ly trà."
+    ]
+   },
+   {
+    "w": "內用",
+    "p": "nèi yòng",
+    "vi": "dùng tại chỗ",
+    "note": "Cách nói ở Đài Loan; đối lập với 外帶",
+    "ex": [
+     "內用還是外帶？",
+     "Dùng tại chỗ hay mang đi?"
+    ]
+   },
+   {
+    "w": "外帶",
+    "p": "wài dài",
+    "vi": "mang đi",
+    "note": "Cách nói ở Đài Loan",
+    "ex": [
+     "我要外帶。",
+     "Tôi mang đi."
+    ]
+   },
+   {
+    "w": "付錢",
+    "p": "fù qián",
+    "vi": "trả tiền",
+    "note": "用……付錢 = trả bằng …",
+    "ex": [
+     "我用信用卡付錢。",
+     "Tôi trả bằng thẻ tín dụng."
+    ]
+   }
+  ],
+  "grammar": [
+   {
+    "title": "A 還是 B？",
+    "titleVi": "A hay B?",
+    "pinyin": "A hái shì B",
+    "meaning": "Hỏi lựa chọn giữa hai thứ",
+    "usage": "還是 dùng trong câu hỏi lựa chọn, cuối câu không thêm 嗎.",
+    "note": "",
+    "example": [
+     "大杯還是中杯？",
+     "Ly lớn hay ly vừa?"
+    ],
+    "practice": [
+     {
+      "q": "Bạn uống trà hay cà phê?",
+      "a": "你喝茶還是喝咖啡？"
+     }
+    ]
+   }
+  ],
+  "exercises": [],
+  "quote": null,
+  "created": 1798700000000
+ },
+ {
+  "id": "hoi-thoai-hen-xem-phim",
+  "subject": "zh",
+  "lang": "zh",
+  "kind": "dialogue",
+  "emoji": "🎬",
+  "title": {
+   "zh": "約朋友看電影",
+   "vi": "Rủ bạn đi xem phim",
+   "en": ""
+  },
+  "level": 2,
+  "levelCode": "A2",
+  "exam": "TOCFL",
+  "author": "Hanry Academy",
+  "authorRole": "admin",
+  "sourceType": "self",
+  "visibility": "public",
+  "official": true,
+  "text": [
+   {
+    "sp": "美玲",
+    "zh": "喂，大衛，你這個週末有空嗎？",
+    "vi": "Alô, David, cuối tuần này cậu rảnh không?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "大衛",
+    "zh": "星期六下午要打工，星期天有空。怎麼了？",
+    "vi": "Chiều thứ bảy mình phải làm thêm, chủ nhật thì rảnh. Sao thế?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "美玲",
+    "zh": "我想去看那部新的電影，聽說很好看。你要不要一起去？",
+    "vi": "Mình muốn đi xem bộ phim mới đó, nghe nói hay lắm. Cậu có muốn đi cùng không?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "大衛",
+    "zh": "好啊！我也想看。幾點的？",
+    "vi": "Được đó! Mình cũng muốn xem. Suất mấy giờ?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "美玲",
+    "zh": "星期天晚上七點半的。我們先去吃晚飯，再去看電影，怎麼樣？",
+    "vi": "Suất bảy rưỡi tối chủ nhật. Bọn mình đi ăn tối trước rồi đi xem phim, thấy sao?",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "大衛",
+    "zh": "沒問題。那我們六點在捷運站見面吧。",
+    "vi": "Không vấn đề. Vậy sáu giờ mình gặp nhau ở ga tàu điện nhé.",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "美玲",
+    "zh": "好，我先在網路上買票。",
+    "vi": "Được, mình sẽ mua vé trên mạng trước.",
+    "en": "",
+    "indent": false
+   },
+   {
+    "sp": "大衛",
+    "zh": "太好了，星期天見！",
+    "vi": "Tuyệt quá, hẹn chủ nhật gặp!",
+    "en": "",
+    "indent": false
+   }
+  ],
+  "trSource": "self",
+  "questions": [
+   {
+    "type": "mc",
+    "cat": "認知題 – Nhận biết",
+    "q": "大衛星期六下午要做什麼？",
+    "o": [
+     "看電影",
+     "打工",
+     "吃晚飯",
+     "買票"
+    ],
+    "a": 1,
+    "why": "大衛說：星期六下午要打工。"
+   },
+   {
+    "type": "mc",
+    "cat": "理解題 – Thông hiểu",
+    "q": "他們星期天幾點見面？",
+    "o": [
+     "六點",
+     "六點半",
+     "七點",
+     "七點半"
+    ],
+    "a": 0,
+    "why": "大衛說：六點在捷運站見面。電影是七點半。"
+   }
+  ],
+  "vocab": [
+   {
+    "w": "有空",
+    "p": "yǒu kòng",
+    "vi": "rảnh",
+    "note": "你有空嗎？= Bạn rảnh không?",
+    "ex": [
+     "明天你有空嗎？",
+     "Ngày mai bạn rảnh không?"
+    ]
+   },
+   {
+    "w": "打工",
+    "p": "dǎ gōng",
+    "vi": "làm thêm",
+    "note": "Thường nói về sinh viên làm bán thời gian",
+    "ex": [
+     "他晚上在餐廳打工。",
+     "Buổi tối anh ấy làm thêm ở nhà hàng."
+    ]
+   },
+   {
+    "w": "聽說",
+    "p": "tīng shuō",
+    "vi": "nghe nói",
+    "note": "Đặt đầu câu hoặc sau chủ ngữ",
+    "ex": [
+     "聽說明天會下雨。",
+     "Nghe nói ngày mai sẽ mưa."
+    ]
+   },
+   {
+    "w": "捷運站",
+    "p": "jié yùn zhàn",
+    "vi": "ga tàu điện (MRT)",
+    "note": "Cách nói ở Đài Loan",
+    "ex": [
+     "我家離捷運站很近。",
+     "Nhà tôi rất gần ga tàu điện."
+    ]
+   },
+   {
+    "w": "見面",
+    "p": "jiàn miàn",
+    "vi": "gặp mặt",
+    "note": "在 + nơi chốn + 見面",
+    "ex": [
+     "我們在學校見面吧。",
+     "Chúng ta gặp nhau ở trường nhé."
+    ]
+   }
+  ],
+  "grammar": [
+   {
+    "title": "先……再……",
+    "titleVi": "…trước rồi …sau",
+    "pinyin": "xiān… zài…",
+    "meaning": "Diễn tả thứ tự hai hành động",
+    "usage": "先 + việc 1，再 + việc 2.",
+    "note": "",
+    "example": [
+     "我們先吃飯，再看電影。",
+     "Chúng ta ăn cơm trước rồi xem phim."
+    ],
+    "practice": [
+     {
+      "q": "Con rửa tay trước rồi hẵng ăn.",
+      "a": "你先洗手，再吃東西。"
+     }
+    ]
+   },
+   {
+    "title": "要不要……？",
+    "titleVi": "Có muốn … không?",
+    "pinyin": "yào bu yào",
+    "meaning": "Rủ rê, đề nghị",
+    "usage": "Câu hỏi chính phản, không thêm 嗎.",
+    "note": "",
+    "example": [
+     "你要不要一起去？",
+     "Bạn có muốn đi cùng không?"
+    ],
+    "practice": []
+   }
+  ],
+  "exercises": [],
+  "quote": null,
+  "created": 1798700100000
+ },
+ {
   "id": "tocfl-a1-tuoi-tre",
   "subject": "zh",
   "lang": "zh",

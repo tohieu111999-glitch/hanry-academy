@@ -1,0 +1,78 @@
+/* Hanry Academy — update log. The admin (and teachers, for teacher items) get a
+   "what was updated" popup the first time they open the site after a release;
+   #/changelog lists every release. Add new releases at the top of LOG. */
+(function () {
+  'use strict';
+  const HA = window.HA, S = HA.state, esc = HA.ui.esc;
+  // who: s = học viên, t = giáo viên, a = admin, g = khách
+  const LOG = [
+    { v: '2027-01-01', items: [
+      { who: 's', go: '#/learn/sounds', vi: 'Tự chấm phát âm: bấm 🎤 rồi đọc, máy chấm từng chữ (xanh đúng, cam gần đúng, đỏ sai) và cho điểm %. Có ở bảng phát âm, thẻ từ, từng câu và "Luyện đọc cả bài".', zh: '朗讀自動評分：按 🎤 朗讀，逐字標示（綠＝正確、橘＝接近、紅＝錯誤）並給分數。' },
+      { who: 's', go: '#/learn/sounds', vi: 'Cách đọc mới cho từng ô trong bảng phát âm (b = bō, p = pō… a = ā, ü = yū…).', zh: '發音表每一格改用新的示範讀音（ㄅ＝bō…）。' },
+      { who: 'a', go: '#/learn/sounds', vi: 'Nút "Chỉnh phát âm" (chỉ admin): ghi âm hoặc tải file cho từng ô, có thể trả về âm mặc định.', zh: '「編輯發音」（僅管理員）：每一格可錄音或上傳音檔。' },
+    ] },
+    { v: '2026-12-31', items: [
+      { who: 's', go: '#/learn/sounds', vi: 'Bảng phát âm mới: thanh điệu, âm đầu, âm cuối — Pinyin hoặc 注音; chạm để nghe, thanh luyện tập, bài "Học đọc phiên âm".', zh: '全新發音表：聲調、聲母、韻母（拼音／注音），點一下就聽，附聽音練習。' },
+      { who: 'g', go: '#/', vi: 'Trang chào mới cho khách: tra từ minh hoạ, thẻ từ 3D, con số tự đếm.', zh: '訪客首頁改版。' },
+      { who: 's', go: '#/', vi: 'Hướng dẫn lần đầu, chỉnh cỡ chữ (Cài đặt), chia sẻ ảnh thẻ từ, thanh tiến độ khi đọc bài, nút lên đầu trang.', zh: '新手導覽、字體大小、分享單字圖片、閱讀進度條。' },
+      { who: 's', go: '#/', vi: 'Tra từ: gõ là thẻ từ hiện ngay trên cùng, thêm vào sổ tay được luôn.', zh: '查詞：輸入即顯示單字卡，可直接加入筆記本。' },
+    ] },
+    { v: '2026-12-30', items: [
+      { who: 't', go: '#/teach', vi: 'Công cụ giáo viên: tổng quan lớp, bảng điểm, mời vào lớp bằng mã/QR, trình chiếu, sao chép bài kiểm tra sang lớp khác, tạo bài ôn từ câu sai, in.', zh: '教師工具：班級總覽、成績表、代碼／QR 邀請、投影模式、複製測驗、錯題複習、列印。' },
+      { who: 't', go: '#/finals', vi: 'Ôn thi cuối kỳ: giáo viên tải PDF/Word lên, bấm "Phân tích" là thành bài ôn; admin mở khoá cho từng người.', zh: '期末複習：上傳 PDF／Word 一鍵分析成練習；管理員可逐一開放。' },
+    ] },
+  ];
+  const WHO = { s: ['Học viên', '學生'], t: ['Giáo viên', '老師'], a: ['Admin', '管理員'], g: ['Khách', '訪客'] };
+  const zhUI = () => ['zht', 'zhs', 'ja'].includes(S.settings.lang);
+  const role = () => (HA.isAdmin(S.user) ? 'a' : S.user && (S.user.role === 'teacher' || (HA.roleOf && HA.roleOf(S.user) === 'teacher')) ? 't' : '');
+  const visible = (it, r) => r === 'a' || (r === 't' && (it.who === 't' || it.who === 's'));
+  const fmt = (v) => { const [y, m, d] = v.split('-'); return d + '/' + m + '/' + y; };
+  function listHTML(rels, r) {
+    return rels.map((rel) => {
+      const items = rel.items.filter((it) => visible(it, r || 'a'));
+      if (!items.length) return '';
+      return '<div class="cl-rel"><div class="cl-date">' + fmt(rel.v) + '</div>' + items.map((it) => '<a class="cl-it" href="' + esc(it.go || '#/') + '"><span class="cl-who ' + it.who + '">' + WHO[it.who][zhUI() ? 1 : 0] + '</span><span class="cl-txt">' + esc(zhUI() ? it.zh : it.vi) + '</span><span class="cl-go">›</span></a>').join('') + '</div>';
+    }).join('');
+  }
+  const T = (vi, zh) => (zhUI() ? zh : vi);
+  function popup() {
+    const r = role(); if (!r) return;
+    const key = 'ha_cl_' + (S.user.uid || S.user.email);
+    const seen = localStorage.getItem(key);
+    const fresh = LOG.filter((rel) => !seen || rel.v > seen).filter((rel) => rel.items.some((it) => visible(it, r)));
+    localStorage.setItem(key, LOG[0].v);
+    if (!seen && r === 't') return; // first visit as teacher: no backlog
+    if (!fresh.length) return;
+    const n = fresh.reduce((a, rel) => a + rel.items.filter((it) => visible(it, r)).length, 0);
+    HA.ui.modal('<div class="cl"><div class="nw-badge">' + HA.icon('sparkle') + '</div><h3>' + T('Bản cập nhật mới', '網站更新') + '</h3><p class="muted small">' + T(n + ' thay đổi kể từ lần trước anh vào — chạm từng mục để xem thử.', '自上次登入以來有 ' + n + ' 項更新，點選即可查看。') + '</p>' +
+      '<div class="cl-list">' + listHTML(fresh, r) + '</div><div class="row mt"><a class="btn ghost sm" href="#/changelog">' + T('Xem toàn bộ nhật ký', '查看全部紀錄') + '</a><button class="btn blue sm" data-clok>' + T('Đã xem', '知道了') + '</button></div></div>', { cls: 'small' });
+    const m = document.querySelector('.modal');
+    m.addEventListener('click', (e) => { if (e.target.closest('[data-clok], a')) HA.ui.closeModal(); });
+  }
+  HA.changelogPopup = popup;
+  // once signed in (auth arrives asynchronously), show it when nothing else is open
+  let tries = 0;
+  const tick = setInterval(() => {
+    tries++;
+    if (tries > 40) return clearInterval(tick);
+    if (!S.user) return;
+    if (document.querySelector('.modal, .tour-pop')) return;
+    clearInterval(tick); popup();
+  }, 1500);
+
+  HA.route(/^\/changelog$/, function () {
+    const r = role() || 's';
+    const rels = r === 's' ? LOG.map((rel) => ({ v: rel.v, items: rel.items.filter((it) => it.who === 's' || it.who === 'g') })) : LOG;
+    document.getElementById('view').innerHTML = '<a class="back" href="#/">← ' + HA.t('navHome') + '</a><h1>' + HA.icon('sparkle') + ' ' + T('Nhật ký cập nhật', '更新紀錄') + '</h1><div class="card cl-page">' + listHTML(rels, r === 's' ? 'a' : r) + '</div>';
+  });
+  // settings: link to the log
+  const open = HA.openSettings;
+  HA.openSettings = function () {
+    open();
+    const m = document.querySelector('.modal'); if (!m) return;
+    const rp = m.querySelector('[data-tour-replay]');
+    const a = document.createElement('a'); a.className = 'btn sm ghost mt'; a.href = '#/changelog'; a.style.marginLeft = '6px';
+    a.innerHTML = HA.icon('sparkle') + ' ' + T('Nhật ký cập nhật', '更新紀錄'); a.onclick = () => HA.ui.closeModal();
+    if (rp) rp.after(a);
+  };
+})();

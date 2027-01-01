@@ -34,9 +34,9 @@
     toTop: ['Lên đầu trang', 'Back to top', '回到顶部', '回到頂部', 'トップへ'],
     nwTitle: ['Có gì mới trên Hanry Academy', "What's new on Hanry Academy", 'Hanry Academy 新功能', 'Hanry Academy 新功能', '新機能のお知らせ'],
     nwOk: ['Đã hiểu', 'Got it', '知道了', '知道了', 'OK'],
-    nw1: ['Tra từ nhanh hơn: thẻ từ hiện ngay khi gõ, thêm vào sổ tay chỉ một chạm.', 'Faster lookup: the word card shows as you type; save with one tap.', '查词更快：输入即显示词卡，一键加入生词本。', '查詞更快：輸入即顯示詞卡，一鍵加入生詞本。', '検索がより速く。'],
-    nw2: ['Mục Ôn tập cuối kỳ: tài liệu và bài ôn tương tác.', 'Final review: materials and interactive lessons.', '期末复习：资料与互动复习课。', '期末複習：資料與互動複習課。', '期末復習。'],
-    nw3: ['Lớp học: giáo viên có bảng điểm, mã QR mời lớp, trình chiếu.', 'Classes: gradebook, QR invite and present mode for teachers.', '班级：成绩表、QR 邀请、投影模式。', '班級：成績表、QR 邀請、投影模式。', 'クラス機能の強化。'],
+    nw1: ['Bảng phát âm mới: chạm để nghe từng âm, có cả Pinyin và 注音 ㄅㄆㄇ.', 'New sound chart: tap to hear every sound, in Pinyin or Zhuyin.', '全新发音表：点一下就听，支持拼音和注音。', '全新發音表：點一下就聽，支援拼音和注音。', '新しい発音表'],
+    nw2: ['Tự chấm phát âm: bấm nút micro rồi đọc, máy chấm từng chữ và cho điểm %.', 'Pronunciation check: tap the mic, read aloud, get a score for every syllable.', '朗读评分：按麦克风朗读，逐字评分。', '朗讀評分：按麥克風朗讀，逐字評分。', '音読チェック'],
+    nw3: ['Luyện đọc cả bài: đọc lần lượt từng câu, cuối bài có điểm trung bình.', 'Read a whole text sentence by sentence and get an average score.', '整篇朗读：逐句朗读，最后给平均分。', '整篇朗讀：逐句朗讀，最後給平均分。', '全文音読'],
     nw4: ['Chỉnh cỡ chữ và chia sẻ thẻ từ thành ảnh.', 'Adjust text size and share word cards as images.', '可调整字号，并把词卡分享成图片。', '可調整字級，並把詞卡分享成圖片。', '文字サイズ調整と単語カード共有。'],
   });
 
@@ -234,11 +234,12 @@
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('hashchange', () => setTimeout(onScroll, 50));
 
   /* ---------- What's new (once per release, for returning visitors) ---------- */
-  const NEWS = '2026-12-31';
+  const NEWS = '2027-01-01';
   HA.whatsNew = function (force) {
+    if (!force && HA.isAdmin(S.user)) return; // the admin gets the full update log instead
     if (!force && (localStorage.getItem('ha_news') === NEWS || !localStorage.getItem('ha_tour'))) { localStorage.setItem('ha_news', NEWS); return; }
     localStorage.setItem('ha_news', NEWS);
-    const ic = ['zap', 'doc', 'school', 'image'];
+    const ic = ['sound', 'mic', 'doc', 'image'];
     HA.ui.modal('<div class="nw"><div class="nw-badge">' + HA.icon('sparkle') + '</div><h3>' + t('nwTitle') + '</h3><ul>' + ['nw1', 'nw2', 'nw3', 'nw4'].map((k, i) => '<li style="--i:' + i + '"><span>' + HA.icon(ic[i]) + '</span>' + t(k) + '</li>').join('') + '</ul><button class="btn blue full" onclick="HA.ui.closeModal()">' + t('nwOk') + '</button></div>', { cls: 'small' });
   };
 

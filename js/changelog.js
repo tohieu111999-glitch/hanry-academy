@@ -9,7 +9,7 @@
     { v: '2027-01-02', items: [
       { who: 's', go: '#/exams', vi: 'Trung tâm đề thi: tìm và lọc đề, bảng câu hỏi + đánh dấu "Chưa chắc", tự lưu bài làm dở, kết quả theo từng phần kèm đề xuất ôn, làm lại câu sai, Sổ câu sai, Lịch sử làm bài, báo lỗi từng câu.', zh: '試題中心：搜尋篩選、題目導航與「不確定」標記、自動儲存、分項成績與複習建議、錯題本、作答紀錄、逐題回報。' },
       { who: 's', go: '#/', vi: 'Người mới vào web: mặc định chữ phồn thể.', zh: '新訪客預設顯示繁體字。' },
-      { who: 's', go: '#/learn/sounds', vi: 'Bảng phát âm dùng bộ ghi âm pinyin mới cho mọi ô (âm đầu đọc thanh 1 hoặc 4).', zh: '發音表全面改用新的拼音錄音。' },
+      { who: 's', go: '#/learn/sounds', vi: 'Bảng phát âm xếp theo chuẩn giáo trình: thanh mẫu, vận mẫu đơn, vận mẫu kép, vận mẫu mũi, vận mẫu cuốn lưỡi; dùng bộ ghi âm mới, rõ và sạch.', zh: '發音表依教材排列（聲母、單韻母、複韻母、鼻韻母、捲舌韻母），改用新錄音。' },
       { who: 's', go: '#/learn/sounds', vi: 'Bảng phát âm: ong, iu, iong, ui, un giờ đọc đúng vần (ōng, iū, iōng, uī, ūn), không kèm phụ âm đầu.', zh: '發音表：ong、iu、iong、ui、un 改為只念韻母。' },
     ] },
     { v: '2027-01-01', items: [

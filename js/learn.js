@@ -306,6 +306,14 @@
     scTonesD: ['Mỗi âm tiết có 4 thanh và 1 thanh nhẹ', 'Each syllable has 4 tones plus a neutral tone', '每个音节有四个声调和轻声', '每個音節有四個聲調和輕聲', '4つの声調と軽声'],
     scIni: ['Âm đầu', 'Initials', '声母', '聲母', '声母'],
     scIniD: ['Âm mở đầu của một âm tiết', 'The sound that starts a syllable', '音节开头的音', '音節開頭的音', '音節の最初の音'],
+    scFin1: ['Vận mẫu đơn', 'Simple finals', '单韵母', '單韻母', '単母音'],
+    scFin1D: ['6 nguyên âm cơ bản', 'The 6 basic vowels', '6 个基本元音', '6 個基本元音', '基本の6母音'],
+    scFin2: ['Vận mẫu kép', 'Compound finals', '复韵母', '複韻母', '複合母音'],
+    scFin2D: ['Hai, ba nguyên âm ghép lại. iu = iou, ui = uei khi có thanh mẫu đứng trước', 'Vowel combinations. iu = iou, ui = uei after an initial', '两三个元音组合。iu＝iou，ui＝uei', '兩三個元音組合。iu＝iou，ui＝uei', '母音の組み合わせ'],
+    scFin3: ['Vận mẫu mũi', 'Nasal finals', '鼻韵母', '鼻韻母', '鼻音'],
+    scFin3D: ['Kết thúc bằng -n hoặc -ng. un = uen khi có thanh mẫu đứng trước', 'Ending in -n or -ng. un = uen after an initial', '以 -n 或 -ng 结尾。un＝uen', '以 -n 或 -ng 結尾。un＝uen', '-n / -ng で終わる'],
+    scFin4: ['Vận mẫu cuốn lưỡi', 'Retroflex final', '卷舌韵母', '捲舌韻母', 'そり舌'],
+    scFin4D: ['Cong đầu lưỡi lên khi đọc', 'Curl the tongue tip up', '舌尖上卷', '舌尖上捲', '舌先を反らせる'],
     scFin: ['Âm cuối', 'Finals', '韵母', '韻母', '韻母'],
     scFinD: ['Phần vần của một âm tiết', 'The rhyme part of a syllable', '音节的韵', '音節的韻', '音節の韻'],
     scZyMed: ['Âm đệm & vận mẫu', 'Medials & finals', '介音与韵母', '介音與韻母', '介音と韻母'],
@@ -348,7 +356,15 @@
   const info = (k) => INITIALS.find((x) => x[0] === k) || ALLF.find((x) => x[0] === k) || EXTRA[k];
   const ZY2PY = { 'ㄧ': 'i', 'ㄨ': 'u', 'ㄩ': 'ü', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e', 'ㄝ': 'ê', 'ㄞ': 'ai', 'ㄟ': 'ei', 'ㄠ': 'ao', 'ㄡ': 'ou', 'ㄢ': 'an', 'ㄣ': 'en', 'ㄤ': 'ang', 'ㄥ': 'eng', 'ㄦ': 'er' };
   const ROWS_INI = [['b', 'p', 'm', 'f'], ['d', 't', 'n', 'l'], ['g', 'k', 'h', ''], ['j', 'q', 'x', ''], ['z', 'c', 's', ''], ['zh', 'ch', 'sh', 'r']];
-  const ROWS_FIN = [['a', 'ai', 'ao', 'an', 'ang'], ['e', 'ei', 'en', 'eng', ''], ['o', 'ou', 'ong', '', ''], ['i', 'ia', 'ie', 'iao', 'iu'], ['', 'ian', 'in', '', ''], ['', 'iang', 'ing', 'iong', ''], ['u', 'ua', 'uo', 'uai', 'ui'], ['', 'uan', 'un', 'uang', 'ueng'], ['ü', 'üe', 'üan', 'ün', ''], ['er', '', '', '', '']];
+  // pinyin finals in textbook order: simple, compound, nasal, retroflex
+  const FIN_GROUPS = [
+    ['scFin1', 'scFin1D', ['a', 'o', 'e', 'i', 'u', 'ü'], 6],
+    ['scFin2', 'scFin2D', ['ai', 'ei', 'ao', 'ou', 'ia', 'ie', 'ua', 'uo', 'üe', 'iao', 'iu', 'uai', 'ui'], 5],
+    ['scFin3', 'scFin3D', ['an', 'en', 'in', 'ün', 'ian', 'uan', 'üan', 'un', 'ang', 'eng', 'ing', 'ong', 'iong', 'iang', 'uang', 'ueng'], 4],
+    ['scFin4', 'scFin4D', ['er'], 4],
+  ];
+  const ROWS_FIN = FIN_GROUPS.map((g) => g[2]);
+  const FULL = { iu: 'iou', ui: 'uei', un: 'uen' };
   const ROWS_ZYB = [['ㄧ', 'ㄨ', 'ㄩ', ''], ['ㄚ', 'ㄛ', 'ㄜ', 'ㄝ'], ['ㄞ', 'ㄟ', 'ㄠ', 'ㄡ'], ['ㄢ', 'ㄣ', 'ㄤ', 'ㄥ'], ['ㄦ', '', '', '']];
   const ROWS_ZYC = [['ia', 'ie', 'iao', 'iu', ''], ['ian', 'in', 'iang', 'ing', ''], ['ua', 'uo', 'uai', 'ui', ''], ['uan', 'un', 'uang', 'ong', ''], ['üe', 'üan', 'ün', 'iong', '']];
   const lvKey = (k) => mode() + ':' + k;
@@ -385,7 +401,13 @@
   const sylFor = (k) => (SAY[k] ? SAY[k] : /^t\d$/.test(k) ? 'ma' + k[1] : k === 'er' ? 'er2' : '');
   // the chart plays only the public-domain pinyin pack (data/audio/py, see data/audio/py/SOURCE.txt)
   const pyPlay = (name, fb) => Z.playFile('data/audio/py/' + name + '.mp3', { onerror: fb });
+  // recorded initials and finals (data/audio/bpmf), then the pinyin pack
+  const BPMF = new Set(ROWS_INI.flat().filter(Boolean).concat(FIN_GROUPS.flatMap((g) => g[2])));
   function playDefault(k) {
+    if (BPMF.has(k)) { Z.playFile('data/audio/bpmf/' + k.replace(/ü/g, 'v') + '.mp3', { onerror: () => playPack(k) }); return; }
+    playPack(k);
+  }
+  function playPack(k) {
     if (SAY[k]) { const m = SAY[k].match(/^(.+)(\d)$/); pyPlay(SAY[k], () => playSyl(m[1], +m[2])); return; }
     if (/^t\d$/.test(k)) { pyPlay('ma' + k[1], () => (k[1] < 5 ? playSyl('ma', +k[1]) : say(['吗']))); return; }
     if (k === 'er') { pyPlay('er2', () => say([nameOf(k)])); return; }
@@ -393,7 +415,7 @@
     const n = nameOf(k); if (n) say([n]); else say([info(k)[1]]);
   }
   const big = (k) => { if (/^t\d$/.test(k)) { const tn = +k[1]; return mode() === 'zhuyin' ? (tn === 5 ? '˙ㄇㄚ' : 'ㄇㄚ' + ['', 'ˊ', 'ˇ', 'ˋ'][tn - 1]) : (tn === 5 ? 'ma' : toned('ma', tn)); } return mode() === 'zhuyin' ? (ZI_ONLY[k] || NAME[k] || (k === 'ê' ? 'ㄝ' : k)) : k; };
-  const small = (k) => { if (/^t\d$/.test(k)) return +k[1] === 5 ? t('scNeutral') : t('scTone') + ' ' + k[1]; return mode() === 'zhuyin' ? (k === 'ê' ? 'ê' : k) : (ZI_ONLY[k] || NAME[k] || ''); };
+  const small = (k) => { if (/^t\d$/.test(k)) return +k[1] === 5 ? t('scNeutral') : t('scTone') + ' ' + k[1]; return mode() === 'zhuyin' ? (k === 'ê' ? 'ê' : k) : (FULL[k] ? '(' + FULL[k] + ') ' : '') + (ZI_ONLY[k] || NAME[k] || ''); };
   const tile = (k, cls) => k ? '<button class="sc-t ' + (cls || '') + (OV.map[ovId(k)] ? ' custom' : '') + '" data-sk="' + esc(k) + '"><b class="' + (mode() === 'zhuyin' ? 'zy' : '') + '">' + esc(big(k)) + '</b><small>' + esc(small(k)) + '</small><i style="--lv:' + (lvOf(k) * 20) + '%"></i></button>' : '<span class="sc-t empty"></span>';
   const grid = (rows, cols, id) => '<div class="sc-grid"' + (id ? ' id="' + id + '"' : '') + ' style="--cols:' + cols + '">' + rows.map((r) => r.map((k) => tile(k)).join('')).join('') + '</div>';
   const sec = (title, desc, body) => '<section class="sc-sec"><h2>' + t(title) + '</h2><p class="muted small">' + t(desc) + '</p>' + body + '</section>';
@@ -414,7 +436,7 @@
       '<div class="sc-sticky"><button class="btn sc-go" id="scGo">' + HA.icon('headphones') + ' ' + t('scPractice') + '</button></div>' +
       sec('scTones', 'scTonesD', '<div class="sc-grid" style="--cols:5">' + ['t1', 't2', 't3', 't4', 't5'].map((k) => tile(k, 'tone')).join('') + '</div>') +
       sec('scIni', 'scIniD', grid(ROWS_INI, 4, 'iniGrid')) +
-      (mode() === 'zhuyin' ? sec('scZyMed', 'scZyMedD', grid(zyRows(ROWS_ZYB), 4, 'finGrid')) + sec('scZyComb', 'scZyCombD', grid(ROWS_ZYC, 5)) : sec('scFin', 'scFinD', grid(ROWS_FIN, 5, 'finGrid'))) +
+      (mode() === 'zhuyin' ? sec('scZyMed', 'scZyMedD', grid(zyRows(ROWS_ZYB), 4, 'finGrid')) + sec('scZyComb', 'scZyCombD', grid(ROWS_ZYC, 5)) : FIN_GROUPS.map((g, gi) => sec(g[0], g[1], grid([g[2]], g[3], gi ? '' : 'finGrid'))).join('')) +
       '<div class="sc-sheet" id="scSheet" hidden></div>';
     const sheet = $('#scSheet');
     const show = (k) => {

@@ -1540,3 +1540,28 @@ button.unit-item .ui-text { flex: 1; }
 .pl-note{font-weight:600;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.1)}
 .pl-lv span.off{opacity:.35}.pl-lv span.on{box-shadow:0 0 0 3px rgba(37,99,235,.35)}
 .pl-why{margin-top:14px}
+
+/* ---------- role-play & dictation ---------- */
+.rp-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.rp-role{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;color:inherit}
+.rp-role:hover{border-color:var(--c)}.rp-role b{font-size:1.2rem}.rp-role small{color:var(--muted)}
+.rp .av,.rp-role .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--c);flex:none}
+.rp-hide{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.rp-chat{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px 2px;margin:8px 0}
+.rp-line{display:flex;gap:8px;align-items:flex-end}.rp-line.new{animation:annIn .35s ease}
+.rp-line.me{flex-direction:row-reverse}
+.rp-b{position:relative;max-width:78%;padding:10px 14px;border-radius:16px;background:rgba(120,130,150,.1)}
+.rp-line.me .rp-b{background:rgba(37,99,235,.1)}
+.rp-line.cur .rp-b{box-shadow:0 0 0 2px #2563eb}
+.rp-b .sk-pill{position:absolute;top:-10px;right:-6px;font-size:.75rem}
+.rp-units{display:flex;flex-wrap:wrap;gap:2px}.rp-units .sk-u b{font-size:1.25rem}
+.rp-hidden{font-style:italic;color:var(--muted)}
+.rp-turn{border-top:1px solid var(--line);padding-top:10px}
+.btn.xs{padding:2px 8px;font-size:.75rem}
+.dc-play{display:flex;align-items:center;gap:12px;margin:10px 0 14px}
+.dc-big{display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:40px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+.dc-big svg{width:22px;height:22px}
+#dcForm{display:flex;gap:8px}.dc-in{flex:1;font-size:1.25rem}
+.dc-res{margin:14px 0 6px}.dc-row small{color:var(--muted)}
+.dc-units{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.dc-score{margin:6px 0;font-weight:600}

@@ -240,6 +240,8 @@
     draw('idle');
   };
 
+  HA._sk = { units, score, listen, candidates, stop: () => stopListen(), isOn: () => !!active, resultHTML: (sc) => resultHTML(sc, false), legend, verdict };
+
   /* ---------- entry points ---------- */
   // mic buttons anywhere: data-mic="text"
   document.addEventListener('click', (e) => {

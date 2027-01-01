@@ -319,7 +319,7 @@ service cloud.firestore {
     // ---------- Reports & feedback ----------
     match /reports/{id} {
       allow create: if request.resource.data.keys().hasOnly(['type', 'message', 'link', 'ref', 'page', 'email', 'uid', 'created'])
-        && request.resource.data.type in ['bug', 'idea', 'content', 'copyright', 'other']
+        && request.resource.data.type in ['bug', 'idea', 'content', 'copyright', 'other', 'exam', 'error']
         && str(request.resource.data.message, 3000) && request.resource.data.message.size() > 0
         && optStr(request.resource.data, 'link', 500) && optStr(request.resource.data, 'ref', 200)
         && optStr(request.resource.data, 'page', 300) && optStr(request.resource.data, 'email', 120)

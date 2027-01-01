@@ -6,6 +6,11 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-03', items: [
+      { who: 's', go: '#/placement', vi: 'Trang chủ có khối "Bắt đầu từ đây" (4 bước) và bài kiểm tra trình độ 20 câu A1 → C1, làm xong gợi ý nên học tiếp từ đâu.', zh: '首頁新增「從這裡開始」與 20 題程度測驗（A1–C1），測完推薦學習路線。' },
+      { who: 'a', go: '#/admin', vi: 'Quản trị: đăng thông báo lên đầu trang chủ (có hẹn ngày tự tắt).', zh: '管理：可在首頁頂部發布公告（可設截止日期）。' },
+      { who: 'a', go: '#/admin', vi: 'Quản trị: lỗi xảy ra trên máy người dùng được tự ghi lại và gộp theo loại.', zh: '管理：自動收集使用者端的錯誤。' },
+    ] },
     { v: '2027-01-02', items: [
       { who: 's', go: '#/exams', vi: 'Trung tâm đề thi: tìm và lọc đề, bảng câu hỏi + đánh dấu "Chưa chắc", tự lưu bài làm dở, kết quả theo từng phần kèm đề xuất ôn, làm lại câu sai, Sổ câu sai, Lịch sử làm bài, báo lỗi từng câu.', zh: '試題中心：搜尋篩選、題目導航與「不確定」標記、自動儲存、分項成績與複習建議、錯題本、作答紀錄、逐題回報。' },
       { who: 's', go: '#/', vi: 'Người mới vào web: mặc định chữ phồn thể.', zh: '新訪客預設顯示繁體字。' },

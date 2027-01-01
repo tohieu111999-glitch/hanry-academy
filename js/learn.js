@@ -189,6 +189,7 @@
     const subs = HA.config.subjects.filter((s) => s.id !== 'other');
     view().innerHTML =
       '<div class="page-head"><div><h1>🧭 ' + t('navLearn') + '</h1><p class="muted">' + t('learnIntro') + '</p></div></div>' +
+      '<a class="pl-cta" href="#/placement">' + HA.icon('target') + '<span><b>' + t('stTest') + '</b><small>' + t('plCtaD') + '</small></span><span>›</span></a>' +
       '<div class="chips-row mb">' + subs.map((s) => '<span class="chip big ' + (s.id === 'zh' ? 'on' : 'soon') + '">' + s.icon + ' ' + esc(HA.subjectName(s)) + (s.id === 'zh' ? '' : ' · ' + t('comingSoon')) + '</span>').join('') + '</div>' +
       '<section class="unit-block"><div class="ub-head"><div><small>' + t('part') + ' 1</small><h2>🔤 ' + t('readPhonetic') + '</h2><p class="small">' + t('readPhoneticD') + '</p></div>' +
       '<div class="seg" id="modeSeg"><button data-v="pinyin" class="' + (mode() === 'pinyin' ? 'on' : '') + '">Pinyin<br><small>hàn yǔ</small></button><button data-v="zhuyin" class="' + (mode() === 'zhuyin' ? 'on' : '') + '">Zhuyin 注音<br><small>ㄏㄢˋ ㄩˇ</small></button></div></div>' +

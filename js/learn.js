@@ -380,8 +380,8 @@
   }
   // the syllable each tile plays (audio only, not shown): initials with their usual vowel, finals as a whole syllable
   const SAY = { b: 'bo1', p: 'po1', m: 'mo1', f: 'fo1', d: 'de1', t: 'te4', n: 'ne1', l: 'le1', g: 'ge1', k: 'ke4', h: 'he1', j: 'ji1', q: 'qi4', x: 'xi1', z: 'zi1', c: 'ci1', s: 'si1', zh: 'zhi1', ch: 'chi1', sh: 'shi1', r: 'ri4',
-    a: 'a1', ai: 'ai1', ao: 'ao1', an: 'an1', ang: 'ang1', e: 'e4', ei: 'ei1', en: 'en1', eng: 'eng1', o: 'o1', ou: 'ou1', ong: 'dong1', i: 'yi1', ia: 'ya1', ie: 'ye1', iao: 'yao1', iu: 'you1', ian: 'yan1', in: 'yin1', iang: 'yang1', ing: 'ying1', iong: 'yong1',
-    u: 'wu1', ua: 'wa1', uo: 'wo1', uai: 'wai1', ui: 'wei1', uan: 'wan1', un: 'wen1', uang: 'wang1', ueng: 'weng1', 'ü': 'yu1', 'üe': 'yue1', 'üan': 'yuan1', 'ün': 'yun1' };
+    a: 'a1', ai: 'ai1', ao: 'ao1', an: 'an1', ang: 'ang1', e: 'e4', ei: 'ei1', en: 'en1', eng: 'eng1', o: 'o1', ou: 'ou1', ong: 'ong1', i: 'yi1', ia: 'ya1', ie: 'ye1', iao: 'yao1', iu: 'iu1', ian: 'yan1', in: 'yin1', iang: 'yang1', ing: 'ying1', iong: 'iong1',
+    u: 'wu1', ua: 'wa1', uo: 'wo1', uai: 'wai1', ui: 'ui1', uan: 'wan1', un: 'un1', uang: 'wang1', ueng: 'weng1', 'ü': 'yu1', 'üe': 'yue1', 'üan': 'yuan1', 'ün': 'yun1' };
   const sylFor = (k) => (SAY[k] ? SAY[k] : /^t\d$/.test(k) ? 'ma' + k[1] : k === 'er' ? 'er2' : '');
   function playDefault(k) {
     if (SAY[k]) { const m = SAY[k].match(/^(.+)(\d)$/); playSyl(m[1], +m[2]); return; }

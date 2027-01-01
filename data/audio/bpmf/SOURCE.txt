@@ -1,0 +1,2 @@
+Recorded initials and finals used by the sound chart (#/learn/sounds), supplied by Hanry Academy (voice_bpmf).
+Trimmed, faded and peak-normalised; file names use v for ü.

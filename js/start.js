@@ -50,6 +50,15 @@
     plB1: ['Bạn ở khoảng B1. Học từ vựng cấp B và luyện đề Band B.', 'Around B1. Study level B vocabulary and Band B tests.', '大约 B1。学 B 级词汇，练 Band B。', '大約 B1。學 B 級詞彙，練 Band B。', 'B1程度'],
     plB2: ['Bạn ở khoảng B2. Luyện đề Band B đến khi đều trên 80%, rồi thử Band C.', 'Around B2. Practise Band B until you score 80%+, then try Band C.', '大约 B2。Band B 稳定 80% 以上后试 Band C。', '大約 B2。Band B 穩定 80% 以上後試 Band C。', 'B2程度'],
     plC1: ['Bạn ở trình độ C. Luyện đề Band C và đọc các bài dài.', 'Level C. Practise Band C tests and longer readings.', 'C 级程度。练 Band C，多读长文。', 'C 級程度。練 Band C，多讀長文。', 'Cレベル'],
+    ttsH: ['Giọng đọc cố định', 'Fixed reading voice', '固定朗读语音', '固定朗讀語音', '固定音声'],
+    ttsD: ['Dán địa chỉ máy chủ đọc (Cloudflare Worker) theo hướng dẫn trong tools/tts-worker/HUONG-DAN.md. Khi đã bật, mọi chỗ đọc trên web dùng giọng Đài Loan cố định (HsiaoChen, YunJhe) thay cho giọng của máy người dùng.', 'Paste the TTS server address (Cloudflare Worker, see tools/tts-worker/HUONG-DAN.md). When on, every reading uses the fixed Taiwan voices instead of the device voice.', '贴上朗读服务器地址。启用后全站使用固定台湾语音。', '貼上朗讀伺服器網址。啟用後全站使用固定台灣語音。', 'TTSサーバーのURL'],
+    ttsTest: ['Nghe thử', 'Test', '试听', '試聽', '試聴'],
+    ttsSave: ['Lưu và bật', 'Save & enable', '保存并启用', '儲存並啟用', '保存'],
+    ttsOff: ['Tắt (dùng giọng máy)', 'Turn off (device voice)', '关闭', '關閉', 'オフ'],
+    ttsOn: ['Đang bật giọng cố định', 'Fixed voice is on', '固定语音已启用', '固定語音已啟用', 'オン'],
+    ttsNone: ['Chưa bật — web đang dùng giọng có sẵn trên máy người xem', 'Off — the device voice is used', '未启用', '未啟用', 'オフ'],
+    ttsBad: ['Máy chủ không trả lời đúng', 'The server did not answer correctly', '服务器回应错误', '伺服器回應錯誤', 'エラー'],
+    ttsFail: ['Không tải được giọng đọc, kiểm tra mạng', 'Could not load the voice, check the connection', '无法载入语音', '無法載入語音', '音声を読み込めません'],
     anGo: ['Xem', 'View', '查看', '查看', '見る'],
     anH: ['Thông báo trên trang chủ', 'Home page notice', '首页公告', '首頁公告', 'トップのお知らせ'],
     anD: ['Hiện một dòng thông báo ở đầu trang chủ cho mọi người (lịch nghỉ, khoá mới…). Để trống ngày thì hiện đến khi anh gỡ.', 'Shows a one-line notice at the top of the home page. Leave the date empty to keep it until removed.', '在首页顶部显示一条公告。', '在首頁頂部顯示一條公告。', 'トップに一行表示'],
@@ -276,6 +285,12 @@
 
   window.addEventListener('hashchange', () => { if (!/^#\/placement/.test(location.hash)) RUN = null; });
 
+  // the fixed voice server chosen by the admin (settings/tts), remembered locally for the next visit
+  (function loadTts(n) {
+    if (!HA.api || !HA.api.getTts) { if (n < 40) setTimeout(() => loadTts(n + 1), 250); return; }
+    HA.api.getTts().then((x) => HA.zh.setTtsUrl((x && x.url) || '')).catch(() => {});
+  })(0);
+
   /* ---------- automatic error reports ---------- */
   let sent = 0; const seen = new Set();
   function report(msg, stack) {
@@ -321,6 +336,27 @@
           '<button class="btn ghost sm" id="errClr">' + t('erClear') + '</button>' : '<p class="muted">' + t('erNone') + '</p>');
       const c = eb.querySelector('#errClr'); if (c) c.onclick = async () => { if (!(await HA.ui.confirm(t('erClear') + '?'))) return; for (const r of l) await HA.api.deleteReport(r.id).catch(() => {}); drawErr(); };
     };
+    const tb = document.createElement('div'); tb.className = 'card wide'; tb.id = 'ttsAdm'; grid.insertBefore(tb, eb.nextSibling);
+    const drawTts = async () => {
+      const cur = ((await HA.api.getTts().catch(() => null)) || {}).url || '';
+      tb.innerHTML = '<h3>🔊 ' + t('ttsH') + '</h3><p class="small muted">' + t('ttsD') + '</p>' +
+        '<p class="small">' + (cur ? '<span class="chip good">' + t('ttsOn') + '</span> <code>' + esc(cur) + '</code>' : '<span class="muted">' + t('ttsNone') + '</span>') + '</p>' +
+        '<div class="row wrap"><input class="input" id="ttsUrl" style="flex:1;min-width:260px" placeholder="https://hanry-tts.ten-cua-anh.workers.dev" value="' + esc(cur) + '">' +
+        '<button class="btn ghost" id="ttsTest">▶ ' + t('ttsTest') + '</button><button class="btn green" id="ttsSave">' + t('ttsSave') + '</button>' + (cur ? '<button class="btn ghost" id="ttsOff">' + t('ttsOff') + '</button>' : '') + '</div>';
+      const val = () => tb.querySelector('#ttsUrl').value.trim().replace(/\/+$/, '');
+      const check = async (u) => { const r = await fetch(u + '/?ping=1&t=a').catch(() => null); return r && r.ok; };
+      tb.querySelector('#ttsTest').onclick = async () => {
+        const u = val(); if (!u) return;
+        if (!(await check(u))) return HA.ui.toast(t('ttsBad'), 'bad');
+        const old = HA.zh.cloud.url; HA.zh.setTtsUrl(u); HA.zh.speak('你好，歡迎來到 Hanry Academy！今天我們一起學中文吧。', { onend: () => HA.zh.setTtsUrl(old) });
+      };
+      tb.querySelector('#ttsSave').onclick = async () => {
+        const u = val(); if (u && !(await check(u))) return HA.ui.toast(t('ttsBad'), 'bad');
+        try { await HA.api.setTts({ url: u, updated: Date.now() }); HA.zh.setTtsUrl(u); HA.ui.toast('✓', 'good'); drawTts(); } catch (err) { HA.ui.toast(err.message, 'bad'); }
+      };
+      const off = tb.querySelector('#ttsOff'); if (off) off.onclick = async () => { await HA.api.setTts({ url: '', updated: Date.now() }); HA.zh.setTtsUrl(''); drawTts(); };
+    };
+    drawTts().catch((e) => (tb.innerHTML = '<p class="bad">' + esc(e.message) + '</p>'));
     drawAnn().catch((e) => (box.innerHTML = '<p class="bad">' + esc(e.message) + '</p>'));
     drawErr().catch((e) => (eb.innerHTML = '<p class="bad">' + esc(e.message) + '</p>'));
   };

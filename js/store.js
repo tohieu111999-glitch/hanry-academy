@@ -395,6 +395,8 @@
       async listFollowers(id) { return db().follows.filter((f) => f.to === id).map((f) => f.from); },
       async listByOwner(id) { return db().lessons.filter((l) => l.ownerUid === id && l.visibility === 'public').sort((a, b) => b.created - a.created); },
       // exam packs locked by the admin (only Gmail accounts with access can open them)
+      async getTts() { return db().tts || null; },
+      async setTts(a) { const d = db(); d.tts = a; put(d); },
       async getAnnounce() { return db().announce || null; },
       async setAnnounce(a) { const d = db(); d.announce = a; put(d); },
       async getExamLocks() { return db().examLocks || []; },
@@ -668,6 +670,8 @@
       async listByOwner(id) { return all(await fs.collection('lessons').where('ownerUid', '==', id).where('visibility', '==', 'public').limit(100).get()).sort((a, b) => (b.created || 0) - (a.created || 0)); },
       watchNotebook(cb, onErr) { return fs.collection('notebooks').doc(me().uid).onSnapshot((d) => cb(d.exists ? d.data() : null), onErr); },
       async saveNotebook(data) { await fs.collection('notebooks').doc(me().uid).set(data); },
+      async getTts() { const s = await fs.collection('settings').doc('tts').get(); return s.exists ? s.data() : null; },
+      async setTts(a) { await fs.collection('settings').doc('tts').set(a); },
       async getAnnounce() { const s = await fs.collection('settings').doc('announce').get(); return s.exists ? s.data() : null; },
       async setAnnounce(a) { await fs.collection('settings').doc('announce').set(a); },
       async getExamLocks() { const s = await fs.collection('settings').doc('examLocks').get().catch(() => null); return (s && s.exists && s.data().locked) || []; },

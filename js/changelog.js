@@ -6,6 +6,10 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-06', items: [
+      { who: 'a', go: '#/admin', vi: 'Giọng đọc cố định: dán địa chỉ máy chủ đọc trong Quản trị → Giọng đọc cố định, mọi chỗ đọc trên web dùng giọng Đài Loan (HsiaoChen, YunJhe) thay cho giọng của máy người xem. Hướng dẫn: tools/tts-worker/HUONG-DAN.md.', zh: '固定朗讀語音：管理員在後台設定朗讀伺服器後，全站使用固定的台灣語音（曉臻、雲哲），不再使用裝置語音。' },
+      { who: 's', vi: 'Nhập vai với bài giáo viên tải lên: mỗi nhân vật giữ một giọng nam/nữ riêng.', zh: '角色扮演：老師上傳的對話，每個角色固定使用各自的男聲或女聲。' },
+    ] },
     { v: '2027-01-05', items: [
       { who: 't', go: '#/classes', vi: 'Giáo viên giao bài luyện cho lớp: dán hoặc tải bài văn / hội thoại (PDF, Word), chọn Nhập vai · Đọc to · Nghe chép, đặt hạn nộp; xem ai đã làm, điểm từng câu, câu khó nhất, tải bảng điểm CSV.', zh: '老師可布置課堂練習：貼上或上傳課文／對話（PDF、Word），選擇角色扮演・朗讀・聽寫並設截止日；查看誰完成、逐句分數、最難的句子，並下載 CSV 成績。' },
       { who: 's', go: '#/post/hoi-thoai-quan-ca-phe', vi: 'Giọng đọc tự nhiên: 2 bài hội thoại dùng giọng Edge, mỗi nhân vật một giọng; nghe chép ở bài có ghi âm phát đúng đoạn câu từ file ghi âm.', zh: '更自然的朗讀：兩篇對話使用 Edge 語音、每個角色不同聲音；有錄音的課文聽寫時直接播放該句錄音。' },

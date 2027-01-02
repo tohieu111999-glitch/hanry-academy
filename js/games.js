@@ -87,10 +87,14 @@
     $('#again', box).onclick = () => G.play(game, q);
   }
 
+  // example sentence on the back of a card (words learned through "Daily words" carry one), with its own speaker button
+  const exHTML = (c) => (c.ex ? '<div class="fc-ex"><span class="zh">' + esc(disp(c.ex)) + '</span> <span class="icon-btn sm" data-fcex="' + esc(c.ex) + '">' + HA.icon('sound') + '</span><div class="small muted">' + esc(c.exv || '') + '</div></div>' : '');
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-fcex]'); if (b) { e.stopPropagation(); HA.zh.speak(b.dataset.fcex); } }, true);
+
   /* ---------- 1. Flashcards (SRS) ---------- */
   function flash(box, pool, q) {
     if (q.rv) return reviewRun(box, q);
-    let cards = !q.post ? HA.nb.due(q.bk || null).map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en })) : shuffle(pool).slice(0, 20);
+    let cards = !q.post ? HA.nb.due(q.bk || null).map((x) => ({ w: x.w, p: x.p, vi: x.vi, en: x.en, ex: x.ex, exv: x.exv })) : shuffle(pool).slice(0, 20);
     if (!cards.length) cards = shuffle(pool).slice(0, 20);
     if (!cards.length) { box.innerHTML = '<div class="empty card">' + t('notebookEmpty') + '</div>'; return; }
     cards = shuffle(cards);
@@ -100,7 +104,7 @@
       const c = cards[i];
       box.innerHTML = '<div class="flash-wrap"><div class="muted center">' + (i + 1) + ' / ' + cards.length + '</div>' +
         '<div class="flashcard" id="fc"><div class="fc-front"><span class="zh huge">' + esc(disp(c.w)) + '</span><small class="muted">' + t('flip') + ' ↻</small></div>' +
-        '<div class="fc-back"><span class="zh lg">' + esc(disp(c.w)) + '</span><div class="py">' + esc(HA.zh.phon(c.p || HA.zh.pinyinOf(c.w))) + '</div><div>' + esc(mean(c) || HA.ui.meaningOf(HA.ui.noteItem(c.w))) + '</div></div></div>' +
+        '<div class="fc-back"><span class="zh lg">' + esc(disp(c.w)) + '</span><div class="py">' + esc(HA.zh.phon(c.p || HA.zh.pinyinOf(c.w))) + '</div><div>' + esc(mean(c) || HA.ui.meaningOf(HA.ui.noteItem(c.w))) + '</div>' + exHTML(c) + '</div></div>' +
         '<div class="row center"><button class="btn red lg" id="no">✘ ' + t('dontKnow') + '</button><button class="btn blue" id="sp">🔊</button><button class="btn green lg" id="yes">✔ ' + t('know') + '</button></div></div>';
       $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
       $('#sp', box).onclick = () => HA.zh.speak(c.w);
@@ -129,7 +133,7 @@
       const pct = Math.round((r.i / total) * 100);
       box.innerHTML = '<div class="flash-wrap"><div class="muted center">' + (r.i + 1) + ' / ' + total + ' · ✅ ' + r.known + '</div><div class="rv-bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="flashcard" id="fc"><div class="fc-front"><span class="zh huge">' + esc(disp(c.w)) + '</span><small class="muted">' + t('flip') + ' ↻</small></div>' +
-        '<div class="fc-back"><span class="zh lg">' + esc(disp(c.w)) + '</span><div class="py">' + esc(HA.zh.phon(c.p || HA.zh.pinyinOf(c.w))) + '</div><div>' + esc(mean(c) || HA.ui.meaningOf(HA.ui.noteItem(c.w))) + '</div></div></div>' +
+        '<div class="fc-back"><span class="zh lg">' + esc(disp(c.w)) + '</span><div class="py">' + esc(HA.zh.phon(c.p || HA.zh.pinyinOf(c.w))) + '</div><div>' + esc(mean(c) || HA.ui.meaningOf(HA.ui.noteItem(c.w))) + '</div>' + exHTML(c) + '</div></div>' +
         '<div class="row center"><button class="btn red lg" id="no">✘ ' + t('dontKnow') + '</button><button class="btn blue" id="sp">🔊</button><button class="btn green lg" id="yes">✔ ' + t('know') + '</button></div></div>';
       $('#fc', box).onclick = () => { $('#fc', box).classList.toggle('flipped'); HA.zh.speak(c.w); };
       $('#sp', box).onclick = () => HA.zh.speak(c.w);

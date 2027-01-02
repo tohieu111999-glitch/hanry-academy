@@ -24,6 +24,7 @@
   /* ---------- Overview ---------- */
   HA.route(/^\/vocab$/, function () {
     view().innerHTML = '<div class="page-head"><div><h1>📚 ' + t('navVocab') + '</h1><p class="muted">' + t('vocabIntro') + '</p></div></div>' +
+      '<a class="card dy-banner" href="#/daily"><span class="dy-b-ic">' + HA.icon('calendar') + '</span><span><b>' + t('dyNav') + '</b><small class="muted">' + t('dyIntro') + '</small></span><span class="btn blue">' + t('dyStart') + ' →</span></a>' +
       '<div class="search-box mb"><input class="input big" id="vq" placeholder="' + t('vocabSearch') + '" autocomplete="off"></div><div id="vres"></div>' +
       '<div class="unit-list" id="bandList">' + Object.keys(BANDS).map((b) => '<a class="unit-item" href="#/vocab/' + b + '"><span class="lb-level">Band ' + b.toUpperCase() + '</span><span class="ui-text"><b>' + t('vocabBook') + ' TOCFL Band ' + b.toUpperCase() + '</b><small>' + BANDS[b].join(' · ') + ' · <span data-count="' + b + '">…</span> ' + t('words') + '</small></span><span>›</span></a>').join('') + '</div>' +
       '<p class="tiny muted mt">© Hanry Academy</p>';

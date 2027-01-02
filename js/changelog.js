@@ -6,6 +6,10 @@
   const HA = window.HA, S = HA.state, esc = HA.ui.esc;
   // who: s = học viên, t = giáo viên, a = admin, g = khách
   const LOG = [
+    { v: '2027-01-07', items: [
+      { who: 's', go: '#/daily', vi: 'Học từ mỗi ngày: mỗi ngày 5–20 từ mới theo trình độ (đúng thứ tự sách TOCFL), thẻ học tự đọc từ và câu ví dụ, kiểm tra nhanh 3 kiểu (nghe chọn nghĩa, nghĩa chọn chữ, chữ chọn nghĩa), từ tự vào Sổ tay và được nhắc ôn đúng lúc. Ôn từ cũ cũng bằng câu hỏi; trang chủ có ô "từ mới hôm nay".', zh: '每日學詞：每天按程度學 5–20 個新詞（依 TOCFL 詞彙書順序），自動朗讀詞語與例句，三種小測驗，學完自動加入生詞本並按時複習。' },
+      { who: 's', go: '#/notebook', vi: 'Thẻ lật trong Sổ tay hiện thêm câu ví dụ có nút đọc.', zh: '生詞本的字卡顯示例句，可點擊朗讀。' },
+    ] },
     { v: '2027-01-06', items: [
       { who: 'a', go: '#/admin', vi: 'Giọng đọc cố định: dán địa chỉ máy chủ đọc trong Quản trị → Giọng đọc cố định, mọi chỗ đọc trên web dùng giọng Đài Loan (HsiaoChen, YunJhe) thay cho giọng của máy người xem. Hướng dẫn: tools/tts-worker/HUONG-DAN.md.', zh: '固定朗讀語音：管理員在後台設定朗讀伺服器後，全站使用固定的台灣語音（曉臻、雲哲），不再使用裝置語音。' },
       { who: 's', vi: 'Nhập vai với bài giáo viên tải lên: mỗi nhân vật giữ một giọng nam/nữ riêng.', zh: '角色扮演：老師上傳的對話，每個角色固定使用各自的男聲或女聲。' },
